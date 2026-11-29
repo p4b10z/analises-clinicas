@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Histórico de Exames | Laboratório{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-icon"><i class="bi bi-clock-history"></i></span>
+    <div>
+      <h1 class="h3 mb-0">Histórico de Exames</h1>
+      <p class="text-muted small">Exames que já tiveram seus resultados registrados</p>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Data Result.</th>
+          <th>Paciente</th>
+          <th>Exame</th>
+          <th>Valor Obtido</th>
+          <th>Parecer</th>
+          <th class="text-end">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in itens %}
+        <tr>
+          <td>
+            {% if item.resultado %}
+              {{ item.resultado.data_resultado.strftime('%d/%m/%Y') }}
+            {% else %}
+              -
+            {% endif %}
+          </td>
+          <td>{{ item.solicitacao.paciente.usuario.nome }}</td>
+          <td>{{ item.exame.nome }}</td>
+          <td>
+            <strong>{{ item.resultado.valor_obtido }}</strong> {{ item.exame.unidade_medida or '' }}
+          </td>
+          <td>
+            {% if item.resultado.parecer == 'normal' %}
+              <span class="badge bg-success">Normal</span>
+            {% elif item.resultado.parecer == 'alterado' %}
+              <span class="badge bg-warning text-dark">Alterado</span>
+            {% else %}
+              <span class="badge bg-danger">Crítico</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <a href="{{ url_for('visualizar_laudo', solicitacao_id=item.solicitacao.id) }}" class="btn btn-outline-primary btn-sm">
+              <i class="bi bi-file-earmark-pdf"></i> Ver Laudo
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-4">
+            Nenhum exame concluído no histórico.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

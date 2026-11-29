@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Laudo - {{ solicitacao.paciente.usuario.nome }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  @media print {
+    /* Esconde o menu, cabeçalho, botões e rodapé na hora da impressão */
+    .admin-sidebar, .admin-navbar, .admin-footer, .heading-actions, .no-print { display: none !important; }
+    .admin-main { margin-left: 0 !important; }
+    .dashboard-content { padding: 0 !important; }
+    .panel { border: none !important; box-shadow: none !important; padding: 0 !important; }
+    body { background: #fff !important; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-heading no-print">
+  <div class="page-heading-copy">
+    <span class="page-icon"><i class="bi bi-file-earmark-pdf"></i></span>
+    <div>
+      <h1 class="h3 mb-0">Emissão de Laudo</h1>
+      <p class="text-muted small">Visualização e impressão do resultado</p>
+    </div>
+  </div>
+  <div class="heading-actions">
+    <button onclick="window.print()" class="btn btn-primary">
+      <i class="bi bi-printer me-1"></i> Imprimir Laudo
+    </button>
+    <a href="{{ url_for('analises_historico') }}" class="btn btn-outline-secondary">Voltar</a>
+  </div>
+</div>
+
+<div class="panel" style="max-width: 900px; margin: 0 auto; background: white; padding: 2rem;">
+  <!-- Cabeçalho do Laudo -->
+  <div class="text-center mb-5 border-bottom pb-4">
+    <h2 class="fw-bold mb-1">LABORATÓRIO DE ANÁLISES CLÍNICAS</h2>
+    <p class="text-muted mb-0">CNPJ: 00.000.000/0000-00 | Tel: (11) 4002-8922</p>
+    <p class="text-muted small">Av. Paulista, 1000 - São Paulo/SP</p>
+  </div>
+
+  <!-- Dados do Paciente -->
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <p class="mb-1"><strong>Paciente:</strong> {{ solicitacao.paciente.usuario.nome }}</p>
+      <p class="mb-1"><strong>CPF:</strong> {{ solicitacao.paciente.cpf }}</p>
+      <p class="mb-1"><strong>Data de Nascimento:</strong> {{ solicitacao.paciente.data_nascimento }}</p>
+    </div>
+    <div class="col-md-6 text-md-end">
+      <p class="mb-1"><strong>Nº Solicitação:</strong> #{{ solicitacao.id }}</p>
+      <p class="mb-1"><strong>Data da Coleta:</strong> 
+        {% if solicitacao.coletas %}
+          {{ solicitacao.coletas[0].data_coleta.strftime('%d/%m/%Y') }}
+        {% else %}
+          {{ solicitacao.data_solicitacao.strftime('%d/%m/%Y') }}
+        {% endif %}
+      </p>
+      <p class="mb-1"><strong>Convênio:</strong> {{ solicitacao.paciente.convenio or 'Particular' }}</p>
+    </div>
+  </div>
+
+  <!-- Tabela de Resultados -->
+  <h5 class="fw-bold bg-light p-2 border">Resultados dos Exames</h5>
+  <table class="table table-bordered align-middle">
+    <thead class="table-light">
+      <tr>
+        <th width="40%">Exame</th>
+        <th width="20%" class="text-center">Resultado</th>
+        <th width="20%" class="text-center">Referência</th>
+        <th width="20%" class="text-center">Parecer</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in solicitacao.itens %}
+      <tr>
+        <td>
+          <strong>{{ item.exame.nome }}</strong><br>
+          <small class="text-muted">{{ item.exame.categoria }}</small>
+        </td>
+        <td class="text-center">
+          <strong>{{ item.resultado.valor_obtido }}</strong> {{ item.exame.unidade_medida or '' }}
+        </td>
+        <td class="text-center">{{ item.exame.valor_referencia or '-' }}</td>
+        <td class="text-center">
+          {% if item.resultado.parecer == 'normal' %}
+            Normal
+          {% elif item.resultado.parecer == 'alterado' %}
+            Alterado
+          {% else %}
+            Crítico
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Observações Finais -->
+  <div class="mt-4">
+    <h6 class="fw-bold">Observações:</h6>
+    <p class="text-muted small">
+      {% for item in solicitacao.itens %}
+        {% if item.resultado.observacoes %}
+          <strong>{{ item.exame.nome }}:</strong> {{ item.resultado.observacoes }}<br>
+        {% endif %}
+      {% endfor %}
+    </p>
+  </div>
+
+  <!-- Assinatura -->
+  <div class="text-center mt-5 pt-5">
+    <div style="width: 300px; border-top: 1px solid #000; margin: 0 auto;"></div>
+    <p class="mb-0 mt-2"><strong>{{ solicitacao.itens[0].resultado.analista.nome if solicitacao.itens and solicitacao.itens[0].resultado else 'Analista Responsável' }}</strong></p>
+    <p class="text-muted small">Biomédico / Analista Laboratorial</p>
+    <p class="text-muted small">Registro: CRBM-00000</p>
+  </div>
+</div>
+{% endblock %}

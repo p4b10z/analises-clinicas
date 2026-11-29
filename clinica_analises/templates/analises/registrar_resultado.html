@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar Resultado | Laboratório{% endblock %}
+
+{% block extra_css %}
+<style>
+  .info-card {
+    background: linear-gradient(145deg, var(--admin-surface), var(--admin-surface-soft));
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    height: 100%;
+  }
+  
+  .info-item {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1rem;
+  }
+  
+  .info-item:last-child {
+    margin-bottom: 0;
+  }
+  
+  .info-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--admin-muted);
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+  
+  .info-value {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--admin-text);
+  }
+  
+  .reference-box {
+    background: #eaf2ff;
+    border: 1px dashed #bfdbfe;
+    border-radius: 10px;
+    padding: 1.25rem;
+    text-align: center;
+    margin-top: 1.5rem;
+  }
+  
+  html[data-theme="dark"] .reference-box {
+    background: #1e3a5f;
+    border-color: #3b82f6;
+  }
+  
+  .reference-value {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--admin-primary-dark);
+  }
+  
+  .form-card {
+    background: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  }
+  
+  .form-control-lg {
+    font-size: 1.25rem;
+    padding: 1rem 1.25rem;
+    border-radius: 10px;
+  }
+  
+  .input-group-text-lg {
+    font-size: 1.1rem;
+    padding: 1rem;
+    background: var(--admin-surface-soft);
+    border: 1px solid var(--admin-border);
+    border-left: none;
+    border-radius: 0 10px 10px 0;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-icon"><i class="bi bi-pencil-square"></i></span>
+    <div>
+      <h1 class="h3 mb-0">Registrar Resultado</h1>
+      <p class="text-muted small">Solicitação #{{ item.solicitacao.id }} - {{ item.exame.nome }}</p>
+    </div>
+  </div>
+  <div class="heading-actions">
+    <a href="{{ url_for('analises_pendentes') }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i> Voltar
+    </a>
+  </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        <i class="bi bi-{{ 'check-circle' if category == 'success' else 'exclamation-triangle' }} me-2"></i>
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<div class="row g-4">
+  <!-- Coluna de Informações (Esquerda) -->
+  <div class="col-lg-4">
+    <div class="info-card">
+      <h5 class="fw-bold mb-4 pb-2 border-bottom">
+        <i class="bi bi-person-vcard text-primary me-2"></i> Dados do Paciente
+      </h5>
+      
+      <div class="info-item">
+        <span class="info-label">Paciente</span>
+        <span class="info-value">{{ item.solicitacao.paciente.usuario.nome }}</span>
+      </div>
+      
+      <div class="info-item">
+        <span class="info-label">Exame Solicitado</span>
+        <span class="info-value">{{ item.exame.nome }}</span>
+      </div>
+      
+      <div class="info-item">
+        <span class="info-label">Material Coletado</span>
+        <span class="info-value">
+          {% if item.coleta %}
+            <span class="badge bg-secondary fs-6">{{ item.coleta.tipo_material }}</span>
+          {% else %}
+            <span class="text-muted">N/A</span>
+          {% endif %}
+        </span>
+      </div>
+
+      <div class="reference-box mt-4">
+        <span class="info-label mb-2">Valor de Referência</span>
+        <div class="reference-value">{{ item.exame.valor_referencia or 'N/A' }}</div>
+        <small class="text-muted d-block mt-1">{{ item.exame.unidade_medida or '' }}</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Coluna do Formulário (Direita) -->
+  <div class="col-lg-8">
+    <div class="form-card">
+      <form method="POST" action="{{ url_for('registrar_resultado', item_id=item.id) }}">
+        
+        <div class="mb-4">
+          <label for="valor_obtido" class="form-label fw-bold fs-5 mb-3">
+            <i class="bi bi-clipboard-data text-primary me-1"></i> Valor Obtido <span class="text-danger">*</span>
+          </label>
+          <div class="input-group">
+            <input type="text" class="form-control form-control-lg" id="valor_obtido" name="valor_obtido" 
+                   placeholder="Ex: 95.5" required autofocus>
+            <span class="input-group-text input-group-text-lg">{{ item.exame.unidade_medida or '' }}</span>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="parecer" class="form-label fw-bold fs-5 mb-3">
+            <i class="bi bi-shield-check text-primary me-1"></i> Parecer Técnico <span class="text-danger">*</span>
+          </label>
+          <select class="form-select form-select-lg" id="parecer" name="parecer" required>
+            <option value="normal">🟢 Normal / Dentro do esperado</option>
+            <option value="alterado">🟡 Alterado / Fora da referência</option>
+            <option value="critico">🔴 Crítico / Requer atenção imediata</option>
+          </select>
+        </div>
+
+        <div class="mb-4">
+          <label for="observacoes" class="form-label fw-bold fs-5 mb-3">
+            <i class="bi bi-journal-text text-primary me-1"></i> Observações / Laudo
+          </label>
+          <textarea class="form-control" id="observacoes" name="observacoes" rows="4" 
+                    placeholder="Escreva aqui detalhes técnicos, notas ou o laudo completo..."
+                    style="border-radius: 10px; resize: vertical;"></textarea>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-5 pt-3 border-top">
+          <a href="{{ url_for('analises_pendentes') }}" class="btn btn-outline-secondary btn-lg px-4">
+            Cancelar
+          </a>
+          <button type="submit" class="btn btn-success btn-lg px-5 shadow-sm">
+            <i class="bi bi-check-circle me-2"></i> Salvar Resultado
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

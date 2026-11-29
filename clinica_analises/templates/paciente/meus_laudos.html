@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Meus Laudos | Laboratório{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-icon"><i class="bi bi-file-earmark-pdf"></i></span>
+    <div>
+      <h1 class="h3 mb-0">Meus Laudos</h1>
+      <p class="text-muted small">Laudos disponíveis para download e impressão</p>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Data da Coleta</th>
+          <th>Exames</th>
+          <th class="text-end">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in solicitacoes %}
+        <tr>
+          <td>{{ s.data_agendada.strftime('%d/%m/%Y') if s.data_agendada else '-' }}</td>
+          <td>
+            {% for item in s.itens %}
+              <span class="badge bg-secondary me-1 mb-1">{{ item.exame.nome }}</span>
+            {% endfor %}
+          </td>
+          <td class="text-end">
+            <a href="{{ url_for('visualizar_laudo', solicitacao_id=s.id) }}" class="btn btn-outline-primary btn-sm">
+              <i class="bi bi-file-earmark-pdf"></i> Abrir Laudo
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="3" class="text-center text-muted py-4">Nenhum laudo disponível no momento.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

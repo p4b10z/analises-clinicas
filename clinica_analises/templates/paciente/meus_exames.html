@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Meus Exames | Laboratório{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-icon"><i class="bi bi-clock-history"></i></span>
+    <div>
+      <h1 class="h3 mb-0">Meus Exames</h1>
+      <p class="text-muted small">Histórico completo de solicitações</p>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Data</th>
+          <th>Exames</th>
+          <th>Status</th>
+          <th class="text-end">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in solicitacoes %}
+        <tr>
+          <td>{{ s.data_agendada.strftime('%d/%m/%Y') if s.data_agendada else '-' }}</td>
+          <td>
+            {% for item in s.itens %}
+              <span class="badge bg-secondary me-1 mb-1">{{ item.exame.nome }}</span>
+            {% endfor %}
+          </td>
+          <td>
+            {% if s.status == 'concluido' %}
+              <span class="badge bg-success">Concluído</span>
+            {% elif s.status == 'coletado' %}
+              <span class="badge bg-info text-dark">Coletado</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">{{ s.status|capitalize }}</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            {% if s.status == 'concluido' %}
+              <a href="{{ url_for('visualizar_laudo', solicitacao_id=s.id) }}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-file-earmark-pdf"></i> Ver Laudo
+              </a>
+            {% else %}
+              <button class="btn btn-secondary btn-sm" disabled>Aguardando</button>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="4" class="text-center text-muted py-4">Nenhum exame encontrado.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

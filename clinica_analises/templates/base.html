@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sistema de Gerenciamento para Laboratório de Análises Clínicas">
+  <title>{% block title %}Laboratório de Análises Clínicas{% endblock %}</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='CSS/style.css') }}">
+
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+  <div class="admin-shell">
+    <div class="sidebar-backdrop" data-sidebar-close></div>
+
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="Menu principal">
+      <div class="sidebar-header">
+        <a class="brand-mark" href="{{ url_for('paciente_area') if current_user.is_authenticated and current_user.tipo == 'paciente' else url_for('dashboard') }}" aria-label="Laboratório">
+          <img src="{{ url_for('static', filename='img/imgs/logo.webp') }}" alt="Logo"
+            style="width: 68px; height: 68px; border-radius: 8px; object-fit: contain; flex-shrink: 0;">
+          <span class="brand-copy">
+            <span class="brand-title" style="font-size: 1.05rem; font-weight: 800; line-height: 1.2;">ANALISES
+              CLINICAS</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        
+        {% if current_user.is_authenticated and current_user.tipo != 'paciente' %}
+        <!-- ========================================== -->
+        <!-- MENUS DE ADMINISTRAÇÃO / FUNCIONÁRIO       -->
+        <!-- ========================================== -->
+        
+        <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">
+          <span class="nav-icon"><i class="bi bi-speedometer2"></i></span>
+          <span class="nav-text">Dashboard</span>
+        </a>
+
+        <div class="sidebar-divider">Administração</div>
+
+        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#submenu-usuarios"
+          aria-expanded="false">
+          <span class="nav-icon"><i class="bi bi-people"></i></span>
+          <span class="nav-text">Usuários</span>
+          <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
+        </a>
+        <div class="collapse" id="submenu-usuarios" data-bs-parent=".sidebar-nav">
+          <a class="nav-link sub" href="{{ url_for('usuario_listar') }}">
+            <span class="nav-icon"><i class="bi bi-list-ul"></i></span>
+            <span class="nav-text">Listar Usuários</span>
+          </a>
+          <a class="nav-link sub" href="{{ url_for('usuario_novo') }}">
+            <span class="nav-icon"><i class="bi bi-person-plus"></i></span>
+            <span class="nav-text">Novo Usuário</span>
+          </a>
+        </div>
+
+        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#submenu-funcionarios"
+          aria-expanded="false">
+          <span class="nav-icon"><i class="bi bi-person-badge"></i></span>
+          <span class="nav-text">Funcionários</span>
+          <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
+        </a>
+        <div class="collapse" id="submenu-funcionarios" data-bs-parent=".sidebar-nav">
+          <a class="nav-link sub" href="{{ url_for('listar_funcionarios') }}">
+            <span class="nav-icon"><i class="bi bi-list-ul"></i></span>
+            <span class="nav-text">Listar Funcionários</span>
+          </a>
+          <a class="nav-link sub" href="{{ url_for('novo_funcionario') }}">
+            <span class="nav-icon"><i class="bi bi-person-plus"></i></span>
+            <span class="nav-text">Novo Funcionário</span>
+          </a>
+        </div>
+
+        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#submenu-pacientes"
+          aria-expanded="false">
+          <span class="nav-icon"><i class="bi bi-person-hearts"></i></span>
+          <span class="nav-text">Pacientes</span>
+          <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
+        </a>
+        <div class="collapse" id="submenu-pacientes" data-bs-parent=".sidebar-nav">
+          <a class="nav-link sub" href="{{ url_for('paciente_listar') }}">
+            <span class="nav-icon"><i class="bi bi-list-ul"></i></span>
+            <span class="nav-text">Listar Pacientes</span>
+          </a>
+          <a class="nav-link sub" href="{{ url_for('paciente_novo') }}">
+            <span class="nav-icon"><i class="bi bi-person-plus"></i></span>
+            <span class="nav-text">Novo Paciente</span>
+          </a>
+        </div>
+
+        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#submenu-tipos-exames"
+          aria-expanded="false">
+          <span class="nav-icon"><i class="bi bi-clipboard2-pulse"></i></span>
+          <span class="nav-text">Tipos de Exames</span>
+          <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
+        </a>
+        <div class="collapse" id="submenu-tipos-exames" data-bs-parent=".sidebar-nav">
+          <a class="nav-link sub" href="{{ url_for('listar_exames') }}">
+            <span class="nav-icon"><i class="bi bi-list-ul"></i></span>
+            <span class="nav-text">Listar Exames</span>
+          </a>
+          <a class="nav-link sub" href="{{ url_for('novo_tipo_exame') }}">
+            <span class="nav-icon"><i class="bi bi-plus-circle"></i></span>
+            <span class="nav-text">Novo Tipo de Exame</span>
+          </a>
+        </div>
+
+        <div class="sidebar-divider">Atendimento</div>
+
+        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#submenu-solicitacoes"
+          aria-expanded="false">
+          <span class="nav-icon"><i class="bi bi-file-earmark-medical"></i></span>
+          <span class="nav-text">Solicitações</span>
+          <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
+        </a>
+        <div class="collapse" id="submenu-solicitacoes" data-bs-parent=".sidebar-nav">
+          <a class="nav-link sub" href="{{ url_for('solicitacao_listar') }}">
+            <span class="nav-icon"><i class="bi bi-list-ul"></i></span>
+            <span class="nav-text">Listar Solicitações</span>
+          </a>
+          <a class="nav-link sub" href="{{ url_for('solicitacao_nova') }}">
+            <span class="nav-icon"><i class="bi bi-plus-circle"></i></span>
+            <span class="nav-text">Nova Solicitação</span>
+          </a>
+        </div>
+
+        <div class="sidebar-divider">Coleta</div>
+
+        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#submenu-coletas"
+          aria-expanded="false">
+          <span class="nav-icon"><i class="bi bi-droplet"></i></span>
+          <span class="nav-text">Coletas</span>
+          <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
+        </a>
+        <div class="collapse" id="submenu-coletas" data-bs-parent=".sidebar-nav">
+          <a class="nav-link sub" href="{{ url_for('coletas_pendentes') }}">
+            <span class="nav-icon"><i class="bi bi-clock"></i></span>
+            <span class="nav-text">Coletas Pendentes</span>
+          </a>
+          <a class="nav-link sub" href="{{ url_for('coletas_pendentes') }}">
+            <span class="nav-icon"><i class="bi bi-pencil-square"></i></span>
+            <span class="nav-text">Registrar Coleta</span>
+          </a>
+          <a class="nav-link sub" href="{{ url_for('coletas_realizadas') }}">
+            <span class="nav-icon"><i class="bi bi-check-circle"></i></span>
+            <span class="nav-text">Coletas Realizadas</span>
+          </a>
+        </div>
+
+        <div class="sidebar-divider">Análise</div>
+
+        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#submenu-resultados"
+          aria-expanded="false">
+          <span class="nav-icon"><i class="bi bi-file-earmark-check"></i></span>
+          <span class="nav-text">Resultados</span>
+          <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
+        </a>
+        <div class="collapse" id="submenu-resultados" data-bs-parent=".sidebar-nav">
+          <a class="nav-link sub" href="{{ url_for('analises_pendentes') }}">
+            <span class="nav-icon"><i class="bi bi-clock"></i></span>
+            <span class="nav-text">Resultados Pendentes</span>
+          </a>
+          <a class="nav-link sub" href="{{ url_for('analises_historico') }}">
+            <span class="nav-icon"><i class="bi bi-clock-history"></i></span>
+            <span class="nav-text">Histórico de Exames</span>
+          </a>
+        </div>
+
+        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#submenu-laudos"
+          aria-expanded="false">
+          <span class="nav-icon"><i class="bi bi-file-earmark-pdf"></i></span>
+          <span class="nav-text">Laudos</span>
+          <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
+        </a>
+        <div class="collapse" id="submenu-laudos" data-bs-parent=".sidebar-nav">
+          <a class="nav-link sub" href="{{ url_for('analises_historico') }}">
+            <span class="nav-icon"><i class="bi bi-search"></i></span>
+            <span class="nav-text">Consultar Laudos</span>
+          </a>
+        </div>
+
+        <div class="sidebar-divider">Relatórios</div>
+
+        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#submenu-relatorios"
+          aria-expanded="false">
+          <span class="nav-icon"><i class="bi bi-bar-chart-line"></i></span>
+          <span class="nav-text">Relatórios</span>
+          <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
+        </a>
+        <div class="collapse" id="submenu-relatorios" data-bs-parent=".sidebar-nav">
+          <a class="nav-link sub" href="{{ url_for('managerment_reports') }}">
+            <span class="nav-icon"><i class="bi bi-graph-up"></i></span>
+            <span class="nav-text">Relatórios Gerenciais</span>
+          </a>
+          <a class="nav-link sub" href="{{ url_for('relatorio_exames') }}">
+            <span class="nav-icon"><i class="bi bi-file-earmark-bar-graph"></i></span>
+            <span class="nav-text">Relatório de Exames</span>
+          </a>
+          <a class="nav-link sub" href="{{ url_for('relatorio_pacientes') }}">
+            <span class="nav-icon"><i class="bi bi-people"></i></span>
+            <span class="nav-text">Relatório de Pacientes</span>
+          </a>
+        </div>
+
+        {% else %}
+        <!-- ========================================== -->
+        <!-- MENUS DO PACIENTE (Acompanhamento)         -->
+        <!-- ========================================== -->
+        <div class="sidebar-divider">Acompanhamento</div>
+        
+        <a class="nav-link {% if request.endpoint == 'paciente_area' %}active{% endif %}" href="{{ url_for('paciente_area') }}">
+          <span class="nav-icon"><i class="bi bi-house"></i></span>
+          <span class="nav-text">Início</span>
+        </a>
+        
+        <a class="nav-link {% if request.endpoint == 'paciente_meus_exames' %}active{% endif %}" href="{{ url_for('paciente_meus_exames') }}">
+          <span class="nav-icon"><i class="bi bi-clock-history"></i></span>
+          <span class="nav-text">Histórico de Exames</span>
+        </a>
+        
+        <a class="nav-link {% if request.endpoint == 'paciente_meus_laudos' %}active{% endif %}" href="{{ url_for('paciente_meus_laudos') }}">
+          <span class="nav-icon"><i class="bi bi-file-earmark-pdf"></i></span>
+          <span class="nav-text">Meus Laudos</span>
+        </a>
+
+        {% endif %}
+
+        <!-- Configurações (aparecem para todos) -->
+        <div class="sidebar-divider">Configurações</div>
+        
+        <a class="nav-link" href="{{ url_for('user_profile') }}">
+          <span class="nav-icon"><i class="bi bi-person-circle"></i></span>
+          <span class="nav-text">Meu Perfil</span>
+        </a>
+
+        <a class="nav-link text-danger" href="{{ url_for('logout') }}">
+          <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+          <span class="nav-text">Sair</span>
+        </a>
+      </nav>
+    </aside>
+
+    <div class="admin-main">
+      <nav class="navbar admin-navbar navbar-expand bg-white">
+        <div class="container-fluid px-3 px-lg-4">
+          <button class="sidebar-toggle" type="button" data-sidebar-toggle aria-controls="adminSidebar"
+            aria-expanded="true" aria-label="Toggle sidebar">
+            <span></span><span></span><span></span>
+          </button>
+
+          <form class="d-flex ms-3 flex-grow-1" role="search">
+            <input class="form-control search-input" type="search" placeholder="Pesquisar..." aria-label="Search">
+          </form>
+
+          <div class="navbar-actions ms-auto">
+            <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Alternar tema">
+              <i class="bi bi-moon-stars" data-theme-icon></i>
+            </button>
+
+            <div class="dropdown">
+              <button class="profile-button dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                aria-expanded="false">
+                {% if current_user.is_authenticated %}
+                  <img class="avatar-img avatar-sm" src="{{ current_user.get_foto_url() }}" alt="{{ current_user.nome }}">
+                  <span class="profile-name d-none d-sm-inline">{{ current_user.nome }}</span>
+                {% else %}
+                  <img class="avatar-img avatar-sm" src="{{ url_for('static', filename='img/avatar/avatar-fallback.jpg') }}" alt="Avatar">
+                  <span class="profile-name d-none d-sm-inline">Usuário</span>
+                {% endif %}
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="{{ url_for('user_profile') }}">Perfil</a></li>
+                <li><a class="dropdown-item" href="#">Configurações</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{{ url_for('logout') }}">Sair</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <main class="dashboard-content">
+        <div class="container-fluid px-3 px-lg-4">
+          {% block content %}
+          {% endblock %}
+        </div>
+      </main>
+
+      <footer class="admin-footer">
+        <div class="container-fluid px-3 px-lg-4">
+          <span>Copyright 2026 Laboratório de Análises Clínicas. Todos os direitos reservados.</span>
+          <span>Versão 1.0</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>

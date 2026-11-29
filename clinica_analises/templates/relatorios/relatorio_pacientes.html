@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Relatório de Pacientes | Laboratório{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-icon"><i class="bi bi-people"></i></span>
+    <div>
+      <h1 class="h3 mb-0">Relatório de Pacientes</h1>
+      <p class="text-muted small">Visão geral dos pacientes cadastrados no laboratório</p>
+    </div>
+  </div>
+  <div class="heading-actions">
+    <a href="{{ url_for('paciente_listar') }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i> Voltar para Pacientes
+    </a>
+  </div>
+</div>
+
+<!-- Cards de Resumo -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="metric-card metric-primary h-100">
+      <div class="metric-top">
+        <span class="metric-label">Total de Pacientes</span>
+        <span class="metric-icon"><i class="bi bi-people"></i></span>
+      </div>
+      <div class="metric-value">{{ pacientes|length }}</div>
+    </div>
+  </div>
+  
+  <div class="col-md-3">
+    <div class="metric-card metric-success h-100">
+      <div class="metric-top">
+        <span class="metric-label">Convênios Ativos</span>
+        <span class="metric-icon"><i class="bi bi-shield-check"></i></span>
+      </div>
+      <div class="metric-value">{{ convenios|length }}</div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="panel h-100 d-flex flex-column justify-content-center">
+      <h6 class="fw-bold mb-3 text-muted">Distribuição por Convênio</h6>
+      <div class="d-flex flex-wrap gap-2">
+        {% for conv, qtd in convenios.items() %}
+          <span class="badge bg-secondary-subtle text-secondary-emphasis p-2 fs-6">
+            {{ conv }}: <strong>{{ qtd }}</strong>
+          </span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filtro e Tabela -->
+<div class="panel">
+  <div class="row mb-3">
+    <div class="col-md-5">
+      <div class="input-group">
+        <span class="input-group-text bg-transparent"><i class="bi bi-search"></i></span>
+        <input type="text" id="buscaPaciente" class="form-control" placeholder="Buscar por nome, CPF ou e-mail..." onkeyup="filtrarTabela()">
+      </div>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle" id="tabelaPacientes">
+      <thead class="table-light">
+        <tr>
+          <th>Paciente</th>
+          <th>CPF</th>
+          <th>Data Nasc.</th>
+          <th>Convênio</th>
+          <th>Contato</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pacientes %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <img src="{{ p.usuario.get_foto_url() }}" alt="{{ p.usuario.nome }}" 
+                   style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover;">
+              <div>
+                <strong>{{ p.usuario.nome }}</strong>
+                <div class="small text-muted">#{{ p.id }}</div>
+              </div>
+            </div>
+          </td>
+          <td>{{ p.cpf or '-' }}</td>
+          <td>{{ p.data_nascimento or '-' }}</td>
+          <td>
+            {% if p.convenio %}
+              <span class="badge bg-info-subtle text-info-emphasis">{{ p.convenio }}</span>
+            {% else %}
+              <span class="text-muted small">Particular</span>
+            {% endif %}
+          </td>
+          <td>{{ p.usuario.email }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" class="text-center text-muted py-4">
+            Nenhum paciente cadastrado.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  function filtrarTabela() {
+    const input = document.getElementById('buscaPaciente').value.toLowerCase();
+    const linhas = document.querySelectorAll('#tabelaPacientes tbody tr');
+
+    linhas.forEach(linha => {
+      const texto = linha.textContent.toLowerCase();
+      linha.style.display = texto.includes(input) ? '' : 'none';
+    });
+  }
+</script>
+{% endblock %}

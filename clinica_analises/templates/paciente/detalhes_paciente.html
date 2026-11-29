@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Detalhes do Paciente | Laboratório{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-icon"><i class="bi bi-person-vcard"></i></span>
+    <div>
+      <h1 class="h3 mb-0">Detalhes do Paciente</h1>
+      <p class="text-muted small">Visualize as informações completas do paciente</p>
+    </div>
+  </div>
+  <div class="heading-actions">
+    <a href="{{ url_for('paciente_editar', id=paciente.id) }}" class="btn btn-primary">
+      <i class="bi bi-pencil me-1"></i> Editar
+    </a>
+    <a href="{{ url_for('paciente_listar') }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i> Voltar
+    </a>
+  </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        <i class="bi bi-{{ 'check-circle' if category == 'success' else 'exclamation-triangle' }} me-2"></i>
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<div class="row g-4">
+  <!-- Coluna da Esquerda (Dados do Usuário e Paciente) -->
+  <div class="col-lg-8">
+    
+    <!-- Card Dados do Usuário -->
+    <div class="panel mb-4">
+      <h5 class="section-title mb-4">
+        <i class="bi bi-person-badge text-primary"></i> Dados do Usuário
+      </h5>
+      
+      <div class="d-flex align-items-center gap-4 mb-4">
+        <img src="{{ paciente.usuario.get_foto_url() }}" alt="{{ paciente.usuario.nome }}" 
+             style="width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 3px solid var(--admin-border);">
+        <div>
+          <h3 class="mb-1">{{ paciente.usuario.nome }}</h3>
+          <p class="text-muted mb-0"><i class="bi bi-envelope me-2"></i>{{ paciente.usuario.email }}</p>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="p-3 border rounded bg-light-subtle">
+            <small class="text-muted d-block mb-1">TIPO DE USUÁRIO</small>
+            <span class="badge bg-success-subtle text-success-emphasis fs-6">
+              <i class="bi bi-person-check me-1"></i> {{ paciente.usuario.tipo|upper }}
+            </span>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="p-3 border rounded bg-light-subtle">
+            <small class="text-muted d-block mb-1">ID DO USUÁRIO</small>
+            <strong class="text-danger">#{{ paciente.usuario.id }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card Dados do Paciente -->
+    <div class="panel">
+      <h5 class="section-title mb-4">
+        <i class="bi bi-clipboard2-pulse text-primary"></i> Dados do Paciente
+      </h5>
+
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="p-3 border rounded h-100">
+            <small class="text-muted d-block mb-1">CPF</small>
+            <h5 class="mb-0 text-primary-emphasis">{{ paciente.cpf or 'Não informado' }}</h5>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="p-3 border rounded h-100">
+            <small class="text-muted d-block mb-1">DATA DE NASCIMENTO</small>
+            <h5 class="mb-0"><i class="bi bi-calendar3 me-2"></i>{{ paciente.data_nascimento or 'Não informada' }}</h5>
+          </div>
+        </div>
+        <div class="col-md-12">
+          <div class="p-3 border rounded">
+            <small class="text-muted d-block mb-1">CONVÊNIO</small>
+            <h5 class="mb-0">
+              {% if paciente.convenio %}
+                <i class="bi bi-shield-check text-success me-1"></i> {{ paciente.convenio }}
+              {% else %}
+                <span class="text-muted">Particular</span>
+              {% endif %}
+            </h5>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Coluna da Direita (Dados Médicos e Ações) -->
+  <div class="col-lg-4">
+    
+    <!-- Card Dados Médicos -->
+    <div class="panel mb-4">
+      <h5 class="section-title mb-4">
+        <i class="bi bi-heart-pulse text-primary"></i> Dados Médicos
+      </h5>
+      
+      <div class="mb-4">
+        <small class="text-muted d-block mb-2"><i class="bi bi-exclamation-triangle me-1"></i> Alergias</small>
+        <div class="p-3 bg-light-subtle rounded border">
+          {{ paciente.alergias or 'Nenhuma alergia registrada' }}
+        </div>
+      </div>
+
+      <div>
+        <small class="text-muted d-block mb-2"><i class="bi bi-journal-medical me-1"></i> Histórico Médico</small>
+        <div class="p-3 bg-light-subtle rounded border">
+          {{ paciente.historico_medico or 'Nenhum histórico registrado' }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Card Ações -->
+    <div class="panel">
+      <h5 class="section-title mb-4">
+        <i class="bi bi-gear text-primary"></i> Ações
+      </h5>
+      
+      <div class="d-grid gap-2">
+        <!-- NOVO BOTÃO DE PDF AQUI -->
+        <a href="{{ url_for('gerar_credenciais_pdf', paciente_id=paciente.id) }}" class="btn btn-success" target="_blank">
+          <i class="bi bi-file-earmark-pdf me-1"></i> Baixar Credenciais (PDF)
+        </a>
+
+        <a href="{{ url_for('paciente_editar', id=paciente.id) }}" class="btn btn-primary">
+          <i class="bi bi-pencil me-1"></i> Editar Paciente
+        </a>
+        
+        <a href="{{ url_for('paciente_excluir', id=paciente.id) }}" class="btn btn-outline-danger" onclick="return confirm('Tem certeza que deseja excluir este paciente?')">
+          <i class="bi bi-trash me-1"></i> Excluir Paciente
+        </a>
+        
+        <a href="{{ url_for('paciente_listar') }}" class="btn btn-outline-secondary mt-2">
+          <i class="bi bi-arrow-left me-1"></i> Voltar para Lista
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

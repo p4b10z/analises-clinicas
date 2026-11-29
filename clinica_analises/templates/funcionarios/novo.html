@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Novo Funcionário | Laboratório de Análises Clínicas{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-icon"><i class="bi bi-person-badge"></i></span>
+    <div>
+      <h1 class="h3 mb-0">Novo Funcionário</h1>
+      <p class="text-muted small">Vincule os dados profissionais a um usuário existente</p>
+    </div>
+  </div>
+  <div class="heading-actions">
+    <a href="{{ url_for('listar_funcionarios') }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i> Voltar
+    </a>
+  </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        <i class="bi bi-{{ 'check-circle' if category == 'success' else 'exclamation-triangle' }} me-2"></i>
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<div class="panel">
+  <form method="POST" action="{{ url_for('novo_funcionario') }}">
+
+    <div class="mb-4">
+      <h5 class="section-title mb-3">
+        <i class="bi bi-person text-primary"></i> Usuário Vinculado
+      </h5>
+
+      <div class="row g-3">
+        <div class="col-md-12">
+          <label for="usuario_id" class="form-label fw-bold">
+            Selecione o usuário <span class="text-danger">*</span>
+          </label>
+          <select class="form-select" id="usuario_id" name="usuario_id" required>
+            <option value="">Selecione o usuário...</option>
+            {% for u in usuarios %}
+              <option value="{{ u.id }}"
+                      {% if usuario_pre_selecionado and u.id == usuario_pre_selecionado.id %}selected{% endif %}>
+                {{ u.nome }} - {{ u.email }}
+              </option>
+            {% endfor %}
+          </select>
+          <div class="form-text">Usuário que será vinculado a este funcionário</div>
+        </div>
+
+        {% if usuario_pre_selecionado %}
+        <div class="col-md-12">
+          <div class="alert alert-info mb-0">
+            <i class="bi bi-info-circle me-2"></i>
+            Usuário pré-selecionado: <strong>{{ usuario_pre_selecionado.nome }}</strong>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="mb-4">
+      <h5 class="section-title mb-3">
+        <i class="bi bi-briefcase text-primary"></i> Dados Profissionais
+      </h5>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="cargo" class="form-label fw-bold">Cargo <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="cargo" name="cargo"
+                 placeholder="Ex: Biomédico, Técnico de Coleta" required>
+        </div>
+
+        <div class="col-md-6">
+          <label for="registro_profissional" class="form-label fw-bold">Registro Profissional</label>
+          <input type="text" class="form-control" id="registro_profissional" name="registro_profissional"
+                 placeholder="Ex: CRBM-12345">
+        </div>
+
+        <div class="col-md-6">
+          <label for="salario" class="form-label fw-bold">Salário (R$)</label>
+          <input type="text" class="form-control" id="salario" name="salario"
+                 placeholder="Ex: 3500.00">
+        </div>
+
+        <div class="col-md-6">
+          <label for="data_contratacao" class="form-label fw-bold">Data de Contratação</label>
+          <input type="date" class="form-control" id="data_contratacao" name="data_contratacao">
+        </div>
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="d-flex flex-wrap gap-2 justify-content-end">
+      <a href="{{ url_for('listar_funcionarios') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-x-circle me-1"></i> Cancelar
+      </a>
+      <button type="submit" class="btn btn-primary">
+        <i class="bi bi-check2-circle me-1"></i> Cadastrar Funcionário
+      </button>
+    </div>
+
+  </form>
+</div>
+
+<style>
+  .section-title { font-size: 1rem; font-weight: 700; color: var(--admin-text); }
+  .section-title i { font-size: 1.1rem; }
+</style>
+{% endblock %}

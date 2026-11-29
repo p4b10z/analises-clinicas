@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Coletas Realizadas | Laboratório{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-icon"><i class="bi bi-check-circle"></i></span>
+    <div>
+      <h1 class="h3 mb-0">Coletas Realizadas</h1>
+      <p class="text-muted small">Histórico de materiais biológicos coletados</p>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Data / Hora</th>
+          <th>Paciente</th>
+          <th>Material</th>
+          <th>Qtd. Exames</th>
+          <th>Técnico Responsável</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for coleta in coletas %}
+        <tr>
+          <td>
+            <strong>{{ coleta.data_coleta.strftime('%d/%m/%Y') }}</strong><br>
+            <small class="text-muted">{{ coleta.data_coleta.strftime('%H:%M') }}</small>
+          </td>
+          <td>{{ coleta.solicitacao.paciente.usuario.nome }}</td>
+          <td>
+            <span class="badge bg-secondary">{{ coleta.tipo_material }}</span>
+          </td>
+          <td>{{ coleta.total_itens }} exame(s)</td>
+          <td>{{ coleta.tecnico.nome }}</td>
+          <td>
+            <span class="badge bg-success">{{ coleta.status|capitalize }}</span>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center text-muted py-4">
+            Nenhuma coleta registrada no sistema ainda.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

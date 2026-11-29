@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Laboratório{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-icon"><i class="bi bi-speedometer2"></i></span>
+    <div>
+      <h1 class="h3 mb-0">Dashboard</h1>
+      <p class="text-muted small">Bem-vindo, {{ current_user.nome }}!</p>
+    </div>
+  </div>
+</div>
+
+<!-- Cards de métricas -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="metric-card metric-primary">
+      <div class="d-flex align-items-center gap-2">
+        <span class="metric-label">Exames Cadastrados</span>
+        <span class="metric-icon ms-auto"><i class="bi bi-clipboard2-pulse"></i></span>
+      </div>
+      <div class="metric-value">{{ total_exames }}</div>
+      <div class="metric-meta">Tipos de exames ativos no sistema</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="metric-card metric-success">
+      <div class="d-flex align-items-center gap-2">
+        <span class="metric-label">Solicitações Hoje</span>
+        <span class="metric-icon ms-auto"><i class="bi bi-file-earmark-medical"></i></span>
+      </div>
+      <div class="metric-value">{{ solicitacoes_hoje }}</div>
+      <div class="metric-meta">Pedidos realizados hoje</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="metric-card metric-warning">
+      <div class="d-flex align-items-center gap-2">
+        <span class="metric-label">Aguardando Coleta</span>
+        <span class="metric-icon ms-auto"><i class="bi bi-droplet"></i></span>
+      </div>
+      <div class="metric-value">{{ exames_pendentes_coleta }}</div>
+      <div class="metric-meta">Exames pendentes de coleta</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="metric-card metric-danger">
+      <div class="d-flex align-items-center gap-2">
+        <span class="metric-label">Aguardando Resultado</span>
+        <span class="metric-icon ms-auto"><i class="bi bi-file-earmark-check"></i></span>
+      </div>
+      <div class="metric-value">{{ exames_aguardando_resultado }}</div>
+      <div class="metric-meta">Exames coletados, sem laudo</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Gráfico de Top Exames -->
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <div class="panel-header">
+        <div>
+          <h2 class="h5 mb-1">Top 5 Exames Solicitados</h2>
+          <p class="text-muted small">Exames com maior volume de pedidos.</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        {% if grafico_labels %}
+          <!-- O canvas onde o gráfico será renderizado -->
+          <canvas id="topExamesChart" height="250"></canvas>
+        {% else %}
+          <div class="text-center text-muted py-5">
+            <i class="bi bi-bar-chart fs-1"></i>
+            <p class="mt-2">Nenhuma solicitação de exame registrada ainda.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Atividades Recentes (Últimas solicitações) -->
+  <div class="col-lg-5">
+    <div class="panel h-100">
+      <div class="panel-header">
+        <div>
+          <h2 class="h5 mb-1">Últimas Solicitações</h2>
+          <p class="text-muted small">Movimentações recentes no sistema.</p>
+        </div>
+      </div>
+      <div class="activity-list">
+        {% if atividades %}
+          {% for sol in atividades %}
+          <div class="activity-item">
+            <span class="activity-dot bg-primary"></span>
+            <div>
+              <strong>Solicitação #{{ sol.id }}</strong> - Paciente: {{ sol.paciente.nome }}
+              <div class="text-muted small">
+                Status: {{ sol.status|capitalize }} | Data: {{ sol.data_solicitacao.strftime('%d/%m/%Y %H:%M') }}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="activity-item">
+            <span class="activity-dot bg-secondary"></span>
+            <div>
+              <strong>Nenhuma solicitação registrada</strong>
+              <div class="text-muted small">Aguardando movimentações.</div>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Importando o Chart.js via CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const labels = {{ grafico_labels | tojson }};
+    const dados = {{ grafico_dados | tojson }};
+
+    if (labels.length > 0) {
+      const ctx = document.getElementById('topExamesChart').getContext('2d');
+          const chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Quantidade de Pedidos',
+            data: dados,
+            backgroundColor: [
+              'rgba(54, 162, 235, 0.7)',
+              'rgba(75, 192, 192, 0.7)',
+              'rgba(255, 206, 86, 0.7)',
+              'rgba(255, 99, 132, 0.7)',
+              'rgba(153, 102, 255, 0.7)'
+            ],
+            borderColor: [
+              'rgba(54, 162, 235, 1)',
+              'rgba(75, 192, 192, 1)',
+              'rgba(255, 206, 86, 1)',
+              'rgba(255, 99, 132, 1)',
+              'rgba(153, 102, 255, 1)'
+            ],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false } 
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { precision: 0 } 
+            }
+          }
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

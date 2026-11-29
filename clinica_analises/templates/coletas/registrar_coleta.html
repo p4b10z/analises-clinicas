@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar Coleta | Laboratório{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-icon"><i class="bi bi-clipboard2-check"></i></span>
+    <div>
+      <h1 class="h3 mb-0">Registrar Coleta</h1>
+      <p class="text-muted small">Solicitação #{{ solicitacao.id }} - {{ solicitacao.paciente.usuario.nome }}</p>
+    </div>
+  </div>
+  <div class="heading-actions">
+    <a href="{{ url_for('coletas_pendentes') }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i> Voltar
+    </a>
+  </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<div class="panel">
+  <form method="POST" action="{{ url_for('registrar_coleta', solicitacao_id=solicitacao.id) }}">
+    
+    <div class="row mb-4">
+      <div class="col-md-4">
+        <label for="tipo_material" class="form-label fw-bold">Tipo de Material <span class="text-danger">*</span></label>
+        <select class="form-select" id="tipo_material" name="tipo_material" required>
+          <option value="">Selecione...</option>
+          <option value="Sangue">Sangue</option>
+          <option value="Urina">Urina</option>
+          <option value="Fezes">Fezes</option>
+          <option value="Secreção">Secreção</option>
+          <option value="Swab">Swab</option>
+        </select>
+      </div>
+      <div class="col-md-8">
+        <label for="observacoes" class="form-label fw-bold">Observações</label>
+        <input type="text" class="form-control" id="observacoes" name="observacoes" placeholder="Ex: Paciente com veia difícil, jejum confirmado...">
+      </div>
+    </div>
+
+    <h5 class="mb-3 fw-bold">Selecione os exames coletados agora:</h5>
+    
+    <div class="table-responsive mb-4">
+      <table class="table table-bordered">
+        <thead class="table-light">
+          <tr>
+            <th width="40" class="text-center">
+              <input class="form-check-input" type="checkbox" id="select-all">
+            </th>
+            <th>Exame</th>
+            <th>Preparo Necessário</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in itens_pendentes %}
+          <tr>
+            <td class="text-center">
+              <input class="form-check-input item-checkbox" type="checkbox" name="itens_ids" value="{{ item.id }}">
+            </td>
+            <td>{{ item.exame.nome }}</td>
+            <td><small class="text-muted">{{ item.exame.preparo_necessario or 'Nenhum' }}</small></td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="3" class="text-center text-muted">Nenhum exame pendente nesta solicitação.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+      <a href="{{ url_for('coletas_pendentes') }}" class="btn btn-outline-secondary">Cancelar</a>
+      <button type="submit" class="btn btn-success" {% if not itens_pendentes %}disabled{% endif %}>
+        <i class="bi bi-check-circle me-1"></i> Confirmar Coleta
+      </button>
+    </div>
+
+  </form>
+</div>
+
+<script>
+  // Script para o botão "Selecionar Todos"
+  document.getElementById('select-all').addEventListener('change', function(e) {
+    const checkboxes = document.querySelectorAll('.item-checkbox');
+    checkboxes.forEach(cb => cb.checked = e.target.checked);
+  });
+</script>
+{% endblock %}
