@@ -1,310 +1,1192 @@
+
 <!DOCTYPE html>
 <html lang="pt-br">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Sistema de Gerenciamento para Laboratório de Análises Clínicas">
-  <title>{% block title %}Laboratório de Análises Clínicas{% endblock %}</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema de Gerenciamento para Laboratório de Análises Clínicas">
+    <meta name="theme-color" content="#f5f7fb">
 
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="{{ url_for('static', filename='CSS/style.css') }}">
+    <title>{% block title %}Laboratório de Análises Clínicas{% endblock %}</title>
 
-  {% block extra_css %}{% endblock %}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        :root {
+            --sidebar-width: 270px;
+            --sidebar-collapsed: 76px;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --background: #f5f7fb;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border-color: #e2e8f0;
+            --sidebar-bg: #ffffff;
+            --sidebar-text: #475569;
+            --sidebar-hover: #eff6ff;
+            --sidebar-active: #dbeafe;
+            --danger: #dc3545;
+            --shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            min-height: 100%;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background: var(--background);
+            color: var(--text);
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-size: 14px;
+        }
+
+        button, input, select, textarea {
+            font: inherit;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        img {
+            max-width: 100%;
+        }
+
+        .admin-shell {
+            min-height: 100vh;
+        }
+
+        .admin-sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 1050;
+            display: flex;
+            flex-direction: column;
+            width: var(--sidebar-width);
+            height: 100dvh;
+            overflow-x: hidden;
+            overflow-y: auto;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            transition: transform .25s ease, width .25s ease;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            min-height: 82px;
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .brand-mark {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            color: var(--text);
+        }
+
+        .brand-mark img {
+            width: 48px !important;
+            height: 48px !important;
+            flex-shrink: 0;
+            object-fit: contain;
+        }
+
+        .brand-copy {
+            display: flex;
+            min-width: 0;
+        }
+
+        .brand-title {
+            font-size: 15px !important;
+            font-weight: 800;
+            line-height: 1.3;
+            letter-spacing: .3px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 14px 12px 24px;
+        }
+
+        .sidebar-divider {
+            margin: 20px 10px 8px;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 44px;
+            margin: 3px 0;
+            padding: 10px 12px;
+            border-radius: 8px;
+            color: var(--sidebar-text);
+            font-size: 13px;
+            font-weight: 500;
+            transition: background .2s, color .2s;
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+            background: var(--sidebar-hover);
+        }
+
+        .nav-link.active {
+            color: var(--primary);
+            background: var(--sidebar-active);
+            font-weight: 700;
+        }
+
+        .nav-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 21px;
+            min-width: 21px;
+            font-size: 17px;
+        }
+
+        .nav-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .nav-chevron {
+            margin-left: auto;
+            font-size: 11px;
+            transition: transform .2s;
+        }
+
+        .nav-link[aria-expanded="true"] .nav-chevron {
+            transform: rotate(180deg);
+        }
+
+        .nav-link.sub {
+            min-height: 39px;
+            margin-left: 12px;
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+
+        .admin-main {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            min-width: 0;
+            margin-left: var(--sidebar-width);
+            transition: margin-left .25s ease;
+        }
+
+        .admin-navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            min-height: 70px;
+            padding: 10px 0;
+            background: var(--surface) !important;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+        }
+
+        .admin-navbar .container-fluid {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .sidebar-toggle {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--surface);
+            cursor: pointer;
+        }
+
+        .sidebar-toggle span {
+            display: block;
+            width: 17px;
+            height: 2px;
+            background: var(--text);
+            border-radius: 3px;
+        }
+
+        .search-form {
+            display: flex;
+            flex: 1;
+            min-width: 0;
+            max-width: 650px;
+        }
+
+        .search-input {
+            width: 100%;
+            min-width: 0;
+            height: 40px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--background);
+            font-size: 13px;
+        }
+
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-left: auto;
+        }
+
+        .icon-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 39px;
+            height: 39px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--text);
+            font-size: 17px;
+        }
+
+        .icon-button:hover {
+            color: var(--primary);
+            background: var(--sidebar-hover);
+        }
+
+        .profile-button {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-height: 42px;
+            padding: 5px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        .profile-button::after {
+            margin-left: 5px;
+        }
+
+        .avatar-img {
+            display: block;
+            width: 38px !important;
+            height: 38px !important;
+            min-width: 38px;
+            max-width: 38px !important;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .avatar-sm {
+            width: 34px !important;
+            height: 34px !important;
+            min-width: 34px;
+            max-width: 34px !important;
+        }
+
+        .profile-name {
+            max-width: 130px;
+            overflow: hidden;
+            font-size: 12px;
+            font-weight: 600;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .dashboard-content {
+            flex: 1;
+            width: 100%;
+            min-width: 0;
+            padding: 28px 0;
+        }
+
+        .dashboard-content > .container-fluid {
+            min-width: 0;
+        }
+
+        .admin-footer {
+            padding: 18px 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border-color);
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .admin-footer .container-fluid {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .sidebar-backdrop {
+            display: none;
+        }
+
+        .dropdown-menu {
+            z-index: 1100;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            box-shadow: 0 8px 25px rgba(15, 23, 42, .12);
+        }
+
+        .dropdown-item {
+            padding: 9px 14px;
+            font-size: 13px;
+        }
+
+        .dashboard-content .card {
+            max-width: 100%;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .dashboard-content img {
+            max-width: 100%;
+        }
+
+        .dashboard-content table {
+            width: 100%;
+        }
+
+        .dashboard-content .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .dashboard-content input,
+        .dashboard-content select,
+        .dashboard-content textarea {
+            max-width: 100%;
+        }
+
+        .dashboard-content .form-control,
+        .dashboard-content .form-select {
+            min-height: 40px;
+        }
+
+        .dashboard-content .btn {
+            white-space: normal;
+        }
+
+        body.sidebar-collapsed .admin-sidebar {
+            width: var(--sidebar-collapsed);
+        }
+
+        body.sidebar-collapsed .admin-main {
+            margin-left: var(--sidebar-collapsed);
+        }
+
+        body.sidebar-collapsed .brand-copy,
+        body.sidebar-collapsed .nav-text,
+        body.sidebar-collapsed .sidebar-divider,
+        body.sidebar-collapsed .nav-chevron {
+            display: none;
+        }
+
+        body.sidebar-collapsed .sidebar-header {
+            justify-content: center;
+            padding: 12px 8px;
+        }
+
+        body.sidebar-collapsed .brand-mark {
+            justify-content: center;
+        }
+
+        body.sidebar-collapsed .sidebar-nav {
+            padding-right: 9px;
+            padding-left: 9px;
+        }
+
+        body.sidebar-collapsed .nav-link {
+            justify-content: center;
+            padding: 10px 5px;
+        }
+
+        body.sidebar-collapsed .nav-link.sub {
+            display: none;
+        }
+
+        body.sidebar-collapsed .collapse {
+            display: none !important;
+        }
+
+        body.dark-mode {
+            --background: #111827;
+            --surface: #1f2937;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --border-color: #374151;
+            --sidebar-bg: #1f2937;
+            --sidebar-text: #cbd5e1;
+            --sidebar-hover: #263b57;
+            --sidebar-active: #1e3a5f;
+            --shadow: 0 2px 12px rgba(0, 0, 0, .15);
+        }
+
+        body.dark-mode .admin-navbar,
+        body.dark-mode .admin-footer {
+            background: var(--surface) !important;
+        }
+
+        body.dark-mode .search-input {
+            background: #111827;
+            color: var(--text);
+            border-color: var(--border-color);
+        }
+
+        body.dark-mode .profile-button,
+        body.dark-mode .icon-button,
+        body.dark-mode .sidebar-toggle {
+            background: var(--surface);
+            color: var(--text);
+            border-color: var(--border-color);
+        }
+
+        body.dark-mode .dashboard-content .card,
+        body.dark-mode .dashboard-content .modal-content {
+            background: var(--surface);
+            color: var(--text);
+            border-color: var(--border-color);
+        }
+
+        body.dark-mode .dashboard-content .table {
+            --bs-table-bg: var(--surface);
+            --bs-table-color: var(--text);
+            --bs-table-border-color: var(--border-color);
+        }
+
+        body.dark-mode .dropdown-menu {
+            background: var(--surface);
+            border-color: var(--border-color);
+        }
+
+        body.dark-mode .dropdown-item {
+            color: var(--text);
+        }
+
+        body.dark-mode .dropdown-item:hover {
+            background: var(--sidebar-hover);
+            color: var(--text);
+        }
+
+        @media (max-width: 991.98px) {
+            .admin-sidebar {
+                width: min(290px, 85vw);
+                transform: translateX(-100%);
+                box-shadow: 5px 0 25px rgba(0, 0, 0, .12);
+            }
+
+            body.mobile-sidebar-open .admin-sidebar {
+                transform: translateX(0);
+            }
+
+            .admin-main,
+            body.sidebar-collapsed .admin-main {
+                margin-left: 0;
+            }
+
+            body.sidebar-collapsed .admin-sidebar {
+                width: min(290px, 85vw);
+            }
+
+            body.sidebar-collapsed .brand-copy,
+            body.sidebar-collapsed .nav-text,
+            body.sidebar-collapsed .sidebar-divider,
+            body.sidebar-collapsed .nav-chevron {
+                display: initial;
+            }
+
+            body.sidebar-collapsed .nav-link.sub {
+                display: flex;
+            }
+
+            body.sidebar-collapsed .sidebar-header {
+                justify-content: flex-start;
+                padding: 12px 18px;
+            }
+
+            body.sidebar-collapsed .sidebar-nav {
+                padding: 14px 12px 24px;
+            }
+
+            body.sidebar-collapsed .nav-link {
+                justify-content: flex-start;
+                padding: 10px 12px;
+            }
+
+            .sidebar-backdrop {
+                position: fixed;
+                inset: 0;
+                z-index: 1040;
+                background: rgba(15, 23, 42, .48);
+            }
+
+            body.mobile-sidebar-open .sidebar-backdrop {
+                display: block;
+            }
+
+            .dashboard-content {
+                padding: 20px 0;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .admin-navbar {
+                min-height: 62px;
+                padding: 8px 0;
+            }
+
+            .admin-navbar .container-fluid {
+                gap: 9px;
+                padding-right: 12px;
+                padding-left: 12px;
+            }
+
+            .sidebar-toggle {
+                width: 36px;
+                height: 36px;
+            }
+
+            .search-form {
+                margin: 0 !important;
+            }
+
+            .search-input {
+                height: 37px;
+                font-size: 12px;
+            }
+
+            .navbar-actions {
+                gap: 7px;
+            }
+
+            .icon-button {
+                width: 35px;
+                height: 35px;
+                font-size: 15px;
+            }
+
+            .profile-button {
+                min-height: 36px;
+                padding: 3px;
+                border: none;
+                background: transparent;
+            }
+
+            .profile-button::after {
+                margin-left: 2px;
+            }
+
+            .avatar-img,
+            .avatar-sm {
+                width: 32px !important;
+                height: 32px !important;
+                min-width: 32px;
+                max-width: 32px !important;
+            }
+
+            .dashboard-content {
+                padding: 16px 0;
+            }
+
+            .dashboard-content > .container-fluid {
+                padding-right: 12px !important;
+                padding-left: 12px !important;
+            }
+
+            .admin-footer .container-fluid {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .dashboard-content .row {
+                --bs-gutter-x: 12px;
+                --bs-gutter-y: 12px;
+            }
+
+            .dashboard-content h1 {
+                font-size: 23px;
+            }
+
+            .dashboard-content h2 {
+                font-size: 20px;
+            }
+
+            .dashboard-content h3 {
+                font-size: 18px;
+            }
+
+            .dashboard-content .btn {
+                max-width: 100%;
+            }
+
+            .dashboard-content .table {
+                white-space: nowrap;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .admin-navbar .container-fluid {
+                gap: 6px;
+                padding-right: 8px;
+                padding-left: 8px;
+            }
+
+            .search-input {
+                font-size: 11px;
+            }
+
+            .navbar-actions {
+                gap: 4px;
+            }
+
+            .icon-button {
+                width: 32px;
+                height: 32px;
+            }
+
+            .dashboard-content > .container-fluid {
+                padding-right: 10px !important;
+                padding-left: 10px !important;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
 </head>
 
 <body>
-  <div class="admin-shell">
-    <div class="sidebar-backdrop" data-sidebar-close></div>
 
-    <aside class="admin-sidebar" id="adminSidebar" aria-label="Menu principal">
-      <div class="sidebar-header">
-        <a class="brand-mark" href="{{ url_for('paciente_area') if current_user.is_authenticated and current_user.tipo == 'paciente' else url_for('dashboard') }}" aria-label="Laboratório">
-          <img src="{{ url_for('static', filename='img/imgs/logo.webp') }}" alt="Logo"
-            style="width: 68px; height: 68px; border-radius: 8px; object-fit: contain; flex-shrink: 0;">
-          <span class="brand-copy">
-            <span class="brand-title" style="font-size: 1.05rem; font-weight: 800; line-height: 1.2;">ANALISES
-              CLINICAS</span>
-          </span>
-        </a>
-      </div>
+    <div class="admin-shell">
 
-      <nav class="sidebar-nav">
-        
-        {% if current_user.is_authenticated and current_user.tipo != 'paciente' %}
-        <!-- ========================================== -->
-        <!-- MENUS DE ADMINISTRAÇÃO / FUNCIONÁRIO       -->
-        <!-- ========================================== -->
-        
-        <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">
-          <span class="nav-icon"><i class="bi bi-speedometer2"></i></span>
-          <span class="nav-text">Dashboard</span>
-        </a>
+        <div class="sidebar-backdrop" data-sidebar-close></div>
 
-        <div class="sidebar-divider">Administração</div>
+        <aside class="admin-sidebar" id="adminSidebar" aria-label="Menu principal">
 
-        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#submenu-usuarios"
-          aria-expanded="false">
-          <span class="nav-icon"><i class="bi bi-people"></i></span>
-          <span class="nav-text">Usuários</span>
-          <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
-        </a>
-        <div class="collapse" id="submenu-usuarios" data-bs-parent=".sidebar-nav">
-          <a class="nav-link sub" href="{{ url_for('usuario_listar') }}">
-            <span class="nav-icon"><i class="bi bi-list-ul"></i></span>
-            <span class="nav-text">Listar Usuários</span>
-          </a>
-          <a class="nav-link sub" href="{{ url_for('usuario_novo') }}">
-            <span class="nav-icon"><i class="bi bi-person-plus"></i></span>
-            <span class="nav-text">Novo Usuário</span>
-          </a>
-        </div>
+            <div class="sidebar-header">
 
-        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#submenu-funcionarios"
-          aria-expanded="false">
-          <span class="nav-icon"><i class="bi bi-person-badge"></i></span>
-          <span class="nav-text">Funcionários</span>
-          <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
-        </a>
-        <div class="collapse" id="submenu-funcionarios" data-bs-parent=".sidebar-nav">
-          <a class="nav-link sub" href="{{ url_for('listar_funcionarios') }}">
-            <span class="nav-icon"><i class="bi bi-list-ul"></i></span>
-            <span class="nav-text">Listar Funcionários</span>
-          </a>
-          <a class="nav-link sub" href="{{ url_for('novo_funcionario') }}">
-            <span class="nav-icon"><i class="bi bi-person-plus"></i></span>
-            <span class="nav-text">Novo Funcionário</span>
-          </a>
-        </div>
+                <a class="brand-mark"
+                   href="{{ url_for('paciente_area') if current_user.is_authenticated and current_user.tipo == 'paciente' else url_for('dashboard') }}"
+                   aria-label="Laboratório">
 
-        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#submenu-pacientes"
-          aria-expanded="false">
-          <span class="nav-icon"><i class="bi bi-person-hearts"></i></span>
-          <span class="nav-text">Pacientes</span>
-          <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
-        </a>
-        <div class="collapse" id="submenu-pacientes" data-bs-parent=".sidebar-nav">
-          <a class="nav-link sub" href="{{ url_for('paciente_listar') }}">
-            <span class="nav-icon"><i class="bi bi-list-ul"></i></span>
-            <span class="nav-text">Listar Pacientes</span>
-          </a>
-          <a class="nav-link sub" href="{{ url_for('paciente_novo') }}">
-            <span class="nav-icon"><i class="bi bi-person-plus"></i></span>
-            <span class="nav-text">Novo Paciente</span>
-          </a>
-        </div>
+                    <img src="{{ url_for('static', filename='img/imgs/logo.webp') }}"
+                         alt="Logo">
 
-        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#submenu-tipos-exames"
-          aria-expanded="false">
-          <span class="nav-icon"><i class="bi bi-clipboard2-pulse"></i></span>
-          <span class="nav-text">Tipos de Exames</span>
-          <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
-        </a>
-        <div class="collapse" id="submenu-tipos-exames" data-bs-parent=".sidebar-nav">
-          <a class="nav-link sub" href="{{ url_for('listar_exames') }}">
-            <span class="nav-icon"><i class="bi bi-list-ul"></i></span>
-            <span class="nav-text">Listar Exames</span>
-          </a>
-          <a class="nav-link sub" href="{{ url_for('novo_tipo_exame') }}">
-            <span class="nav-icon"><i class="bi bi-plus-circle"></i></span>
-            <span class="nav-text">Novo Tipo de Exame</span>
-          </a>
-        </div>
+                    <span class="brand-copy">
+                        <span class="brand-title">
+                            ANALISES CLINICAS
+                        </span>
+                    </span>
 
-        <div class="sidebar-divider">Atendimento</div>
+                </a>
 
-        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#submenu-solicitacoes"
-          aria-expanded="false">
-          <span class="nav-icon"><i class="bi bi-file-earmark-medical"></i></span>
-          <span class="nav-text">Solicitações</span>
-          <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
-        </a>
-        <div class="collapse" id="submenu-solicitacoes" data-bs-parent=".sidebar-nav">
-          <a class="nav-link sub" href="{{ url_for('solicitacao_listar') }}">
-            <span class="nav-icon"><i class="bi bi-list-ul"></i></span>
-            <span class="nav-text">Listar Solicitações</span>
-          </a>
-          <a class="nav-link sub" href="{{ url_for('solicitacao_nova') }}">
-            <span class="nav-icon"><i class="bi bi-plus-circle"></i></span>
-            <span class="nav-text">Nova Solicitação</span>
-          </a>
-        </div>
-
-        <div class="sidebar-divider">Coleta</div>
-
-        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#submenu-coletas"
-          aria-expanded="false">
-          <span class="nav-icon"><i class="bi bi-droplet"></i></span>
-          <span class="nav-text">Coletas</span>
-          <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
-        </a>
-        <div class="collapse" id="submenu-coletas" data-bs-parent=".sidebar-nav">
-          <a class="nav-link sub" href="{{ url_for('coletas_pendentes') }}">
-            <span class="nav-icon"><i class="bi bi-clock"></i></span>
-            <span class="nav-text">Coletas Pendentes</span>
-          </a>
-          <a class="nav-link sub" href="{{ url_for('coletas_pendentes') }}">
-            <span class="nav-icon"><i class="bi bi-pencil-square"></i></span>
-            <span class="nav-text">Registrar Coleta</span>
-          </a>
-          <a class="nav-link sub" href="{{ url_for('coletas_realizadas') }}">
-            <span class="nav-icon"><i class="bi bi-check-circle"></i></span>
-            <span class="nav-text">Coletas Realizadas</span>
-          </a>
-        </div>
-
-        <div class="sidebar-divider">Análise</div>
-
-        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#submenu-resultados"
-          aria-expanded="false">
-          <span class="nav-icon"><i class="bi bi-file-earmark-check"></i></span>
-          <span class="nav-text">Resultados</span>
-          <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
-        </a>
-        <div class="collapse" id="submenu-resultados" data-bs-parent=".sidebar-nav">
-          <a class="nav-link sub" href="{{ url_for('analises_pendentes') }}">
-            <span class="nav-icon"><i class="bi bi-clock"></i></span>
-            <span class="nav-text">Resultados Pendentes</span>
-          </a>
-          <a class="nav-link sub" href="{{ url_for('analises_historico') }}">
-            <span class="nav-icon"><i class="bi bi-clock-history"></i></span>
-            <span class="nav-text">Histórico de Exames</span>
-          </a>
-        </div>
-
-        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#submenu-laudos"
-          aria-expanded="false">
-          <span class="nav-icon"><i class="bi bi-file-earmark-pdf"></i></span>
-          <span class="nav-text">Laudos</span>
-          <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
-        </a>
-        <div class="collapse" id="submenu-laudos" data-bs-parent=".sidebar-nav">
-          <a class="nav-link sub" href="{{ url_for('analises_historico') }}">
-            <span class="nav-icon"><i class="bi bi-search"></i></span>
-            <span class="nav-text">Consultar Laudos</span>
-          </a>
-        </div>
-
-        <div class="sidebar-divider">Relatórios</div>
-
-        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#submenu-relatorios"
-          aria-expanded="false">
-          <span class="nav-icon"><i class="bi bi-bar-chart-line"></i></span>
-          <span class="nav-text">Relatórios</span>
-          <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
-        </a>
-        <div class="collapse" id="submenu-relatorios" data-bs-parent=".sidebar-nav">
-          <a class="nav-link sub" href="{{ url_for('managerment_reports') }}">
-            <span class="nav-icon"><i class="bi bi-graph-up"></i></span>
-            <span class="nav-text">Relatórios Gerenciais</span>
-          </a>
-          <a class="nav-link sub" href="{{ url_for('relatorio_exames') }}">
-            <span class="nav-icon"><i class="bi bi-file-earmark-bar-graph"></i></span>
-            <span class="nav-text">Relatório de Exames</span>
-          </a>
-          <a class="nav-link sub" href="{{ url_for('relatorio_pacientes') }}">
-            <span class="nav-icon"><i class="bi bi-people"></i></span>
-            <span class="nav-text">Relatório de Pacientes</span>
-          </a>
-        </div>
-
-        {% else %}
-        <!-- ========================================== -->
-        <!-- MENUS DO PACIENTE (Acompanhamento)         -->
-        <!-- ========================================== -->
-        <div class="sidebar-divider">Acompanhamento</div>
-        
-        <a class="nav-link {% if request.endpoint == 'paciente_area' %}active{% endif %}" href="{{ url_for('paciente_area') }}">
-          <span class="nav-icon"><i class="bi bi-house"></i></span>
-          <span class="nav-text">Início</span>
-        </a>
-        
-        <a class="nav-link {% if request.endpoint == 'paciente_meus_exames' %}active{% endif %}" href="{{ url_for('paciente_meus_exames') }}">
-          <span class="nav-icon"><i class="bi bi-clock-history"></i></span>
-          <span class="nav-text">Histórico de Exames</span>
-        </a>
-        
-        <a class="nav-link {% if request.endpoint == 'paciente_meus_laudos' %}active{% endif %}" href="{{ url_for('paciente_meus_laudos') }}">
-          <span class="nav-icon"><i class="bi bi-file-earmark-pdf"></i></span>
-          <span class="nav-text">Meus Laudos</span>
-        </a>
-
-        {% endif %}
-
-        <!-- Configurações (aparecem para todos) -->
-        <div class="sidebar-divider">Configurações</div>
-        
-        <a class="nav-link" href="{{ url_for('user_profile') }}">
-          <span class="nav-icon"><i class="bi bi-person-circle"></i></span>
-          <span class="nav-text">Meu Perfil</span>
-        </a>
-
-        <a class="nav-link text-danger" href="{{ url_for('logout') }}">
-          <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
-          <span class="nav-text">Sair</span>
-        </a>
-      </nav>
-    </aside>
-
-    <div class="admin-main">
-      <nav class="navbar admin-navbar navbar-expand bg-white">
-        <div class="container-fluid px-3 px-lg-4">
-          <button class="sidebar-toggle" type="button" data-sidebar-toggle aria-controls="adminSidebar"
-            aria-expanded="true" aria-label="Toggle sidebar">
-            <span></span><span></span><span></span>
-          </button>
-
-          <form class="d-flex ms-3 flex-grow-1" role="search">
-            <input class="form-control search-input" type="search" placeholder="Pesquisar..." aria-label="Search">
-          </form>
-
-          <div class="navbar-actions ms-auto">
-            <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Alternar tema">
-              <i class="bi bi-moon-stars" data-theme-icon></i>
-            </button>
-
-            <div class="dropdown">
-              <button class="profile-button dropdown-toggle" type="button" data-bs-toggle="dropdown"
-                aria-expanded="false">
-                {% if current_user.is_authenticated %}
-                  <img class="avatar-img avatar-sm" src="{{ current_user.get_foto_url() }}" alt="{{ current_user.nome }}">
-                  <span class="profile-name d-none d-sm-inline">{{ current_user.nome }}</span>
-                {% else %}
-                  <img class="avatar-img avatar-sm" src="{{ url_for('static', filename='img/avatar/avatar-fallback.jpg') }}" alt="Avatar">
-                  <span class="profile-name d-none d-sm-inline">Usuário</span>
-                {% endif %}
-              </button>
-              <ul class="dropdown-menu dropdown-menu-end">
-                <li><a class="dropdown-item" href="{{ url_for('user_profile') }}">Perfil</a></li>
-                <li><a class="dropdown-item" href="#">Configurações</a></li>
-                <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="{{ url_for('logout') }}">Sair</a></li>
-              </ul>
             </div>
-          </div>
-        </div>
-      </nav>
 
-      <main class="dashboard-content">
-        <div class="container-fluid px-3 px-lg-4">
-          {% block content %}
-          {% endblock %}
-        </div>
-      </main>
+            <nav class="sidebar-nav">
 
-      <footer class="admin-footer">
-        <div class="container-fluid px-3 px-lg-4">
-          <span>Copyright 2026 Laboratório de Análises Clínicas. Todos os direitos reservados.</span>
-          <span>Versão 1.0</span>
+                {% if current_user.is_authenticated and current_user.tipo != 'paciente' %}
+
+                    <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}"
+                       href="{{ url_for('dashboard') }}">
+                        <span class="nav-icon"><i class="bi bi-speedometer2"></i></span>
+                        <span class="nav-text">Dashboard</span>
+                    </a>
+
+                    <div class="sidebar-divider">Administração</div>
+
+                    <a class="nav-link collapsed" href="#"
+                       data-bs-toggle="collapse"
+                       data-bs-target="#submenu-usuarios"
+                       aria-expanded="false">
+                        <span class="nav-icon"><i class="bi bi-people"></i></span>
+                        <span class="nav-text">Usuários</span>
+                        <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
+                    </a>
+
+                    <div class="collapse" id="submenu-usuarios" data-bs-parent=".sidebar-nav">
+                        <a class="nav-link sub" href="{{ url_for('usuario_listar') }}">
+                            <span class="nav-icon"><i class="bi bi-list-ul"></i></span>
+                            <span class="nav-text">Listar Usuários</span>
+                        </a>
+                        <a class="nav-link sub" href="{{ url_for('usuario_novo') }}">
+                            <span class="nav-icon"><i class="bi bi-person-plus"></i></span>
+                            <span class="nav-text">Novo Usuário</span>
+                        </a>
+                    </div>
+
+                    <a class="nav-link collapsed" href="#"
+                       data-bs-toggle="collapse"
+                       data-bs-target="#submenu-funcionarios"
+                       aria-expanded="false">
+                        <span class="nav-icon"><i class="bi bi-person-badge"></i></span>
+                        <span class="nav-text">Funcionários</span>
+                        <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
+                    </a>
+
+                    <div class="collapse" id="submenu-funcionarios" data-bs-parent=".sidebar-nav">
+                        <a class="nav-link sub" href="{{ url_for('listar_funcionarios') }}">
+                            <span class="nav-icon"><i class="bi bi-list-ul"></i></span>
+                            <span class="nav-text">Listar Funcionários</span>
+                        </a>
+                        <a class="nav-link sub" href="{{ url_for('novo_funcionario') }}">
+                            <span class="nav-icon"><i class="bi bi-person-plus"></i></span>
+                            <span class="nav-text">Novo Funcionário</span>
+                        </a>
+                    </div>
+
+                    <a class="nav-link collapsed" href="#"
+                       data-bs-toggle="collapse"
+                       data-bs-target="#submenu-pacientes"
+                       aria-expanded="false">
+                        <span class="nav-icon"><i class="bi bi-person-hearts"></i></span>
+                        <span class="nav-text">Pacientes</span>
+                        <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
+                    </a>
+
+                    <div class="collapse" id="submenu-pacientes" data-bs-parent=".sidebar-nav">
+                        <a class="nav-link sub" href="{{ url_for('paciente_listar') }}">
+                            <span class="nav-icon"><i class="bi bi-list-ul"></i></span>
+                            <span class="nav-text">Listar Pacientes</span>
+                        </a>
+                        <a class="nav-link sub" href="{{ url_for('paciente_novo') }}">
+                            <span class="nav-icon"><i class="bi bi-person-plus"></i></span>
+                            <span class="nav-text">Novo Paciente</span>
+                        </a>
+                    </div>
+
+                    <a class="nav-link collapsed" href="#"
+                       data-bs-toggle="collapse"
+                       data-bs-target="#submenu-tipos-exames"
+                       aria-expanded="false">
+                        <span class="nav-icon"><i class="bi bi-clipboard2-pulse"></i></span>
+                        <span class="nav-text">Tipos de Exames</span>
+                        <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
+                    </a>
+
+                    <div class="collapse" id="submenu-tipos-exames" data-bs-parent=".sidebar-nav">
+                        <a class="nav-link sub" href="{{ url_for('listar_exames') }}">
+                            <span class="nav-icon"><i class="bi bi-list-ul"></i></span>
+                            <span class="nav-text">Listar Exames</span>
+                        </a>
+                        <a class="nav-link sub" href="{{ url_for('novo_tipo_exame') }}">
+                            <span class="nav-icon"><i class="bi bi-plus-circle"></i></span>
+                            <span class="nav-text">Novo Tipo de Exame</span>
+                        </a>
+                    </div>
+
+                    <div class="sidebar-divider">Atendimento</div>
+
+                    <a class="nav-link collapsed" href="#"
+                       data-bs-toggle="collapse"
+                       data-bs-target="#submenu-solicitacoes"
+                       aria-expanded="false">
+                        <span class="nav-icon"><i class="bi bi-file-earmark-medical"></i></span>
+                        <span class="nav-text">Solicitações</span>
+                        <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
+                    </a>
+
+                    <div class="collapse" id="submenu-solicitacoes" data-bs-parent=".sidebar-nav">
+                        <a class="nav-link sub" href="{{ url_for('solicitacao_listar') }}">
+                            <span class="nav-icon"><i class="bi bi-list-ul"></i></span>
+                            <span class="nav-text">Listar Solicitações</span>
+                        </a>
+                        <a class="nav-link sub" href="{{ url_for('solicitacao_nova') }}">
+                            <span class="nav-icon"><i class="bi bi-plus-circle"></i></span>
+                            <span class="nav-text">Nova Solicitação</span>
+                        </a>
+                    </div>
+
+                    <div class="sidebar-divider">Coleta</div>
+
+                    <a class="nav-link collapsed" href="#"
+                       data-bs-toggle="collapse"
+                       data-bs-target="#submenu-coletas"
+                       aria-expanded="false">
+                        <span class="nav-icon"><i class="bi bi-droplet"></i></span>
+                        <span class="nav-text">Coletas</span>
+                        <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
+                    </a>
+
+                    <div class="collapse" id="submenu-coletas" data-bs-parent=".sidebar-nav">
+                        <a class="nav-link sub" href="{{ url_for('coletas_pendentes') }}">
+                            <span class="nav-icon"><i class="bi bi-clock"></i></span>
+                            <span class="nav-text">Coletas Pendentes</span>
+                        </a>
+                        <a class="nav-link sub" href="{{ url_for('coletas_pendentes') }}">
+                            <span class="nav-icon"><i class="bi bi-pencil-square"></i></span>
+                            <span class="nav-text">Registrar Coleta</span>
+                        </a>
+                        <a class="nav-link sub" href="{{ url_for('coletas_realizadas') }}">
+                            <span class="nav-icon"><i class="bi bi-check-circle"></i></span>
+                            <span class="nav-text">Coletas Realizadas</span>
+                        </a>
+                    </div>
+
+                    <div class="sidebar-divider">Análise</div>
+
+                    <a class="nav-link collapsed" href="#"
+                       data-bs-toggle="collapse"
+                       data-bs-target="#submenu-resultados"
+                       aria-expanded="false">
+                        <span class="nav-icon"><i class="bi bi-file-earmark-check"></i></span>
+                        <span class="nav-text">Resultados</span>
+                        <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
+                    </a>
+
+                    <div class="collapse" id="submenu-resultados" data-bs-parent=".sidebar-nav">
+                        <a class="nav-link sub" href="{{ url_for('analises_pendentes') }}">
+                            <span class="nav-icon"><i class="bi bi-clock"></i></span>
+                            <span class="nav-text">Resultados Pendentes</span>
+                        </a>
+                        <a class="nav-link sub" href="{{ url_for('analises_historico') }}">
+                            <span class="nav-icon"><i class="bi bi-clock-history"></i></span>
+                            <span class="nav-text">Histórico de Exames</span>
+                        </a>
+                    </div>
+
+                    <a class="nav-link collapsed" href="#"
+                       data-bs-toggle="collapse"
+                       data-bs-target="#submenu-laudos"
+                       aria-expanded="false">
+                        <span class="nav-icon"><i class="bi bi-file-earmark-pdf"></i></span>
+                        <span class="nav-text">Laudos</span>
+                        <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
+                    </a>
+
+                    <div class="collapse" id="submenu-laudos" data-bs-parent=".sidebar-nav">
+                        <a class="nav-link sub" href="{{ url_for('analises_historico') }}">
+                            <span class="nav-icon"><i class="bi bi-search"></i></span>
+                            <span class="nav-text">Consultar Laudos</span>
+                        </a>
+                    </div>
+
+                    <div class="sidebar-divider">Relatórios</div>
+
+                    <a class="nav-link collapsed" href="#"
+                       data-bs-toggle="collapse"
+                       data-bs-target="#submenu-relatorios"
+                       aria-expanded="false">
+                        <span class="nav-icon"><i class="bi bi-bar-chart-line"></i></span>
+                        <span class="nav-text">Relatórios</span>
+                        <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
+                    </a>
+
+                    <div class="collapse" id="submenu-relatorios" data-bs-parent=".sidebar-nav">
+                        <a class="nav-link sub" href="{{ url_for('managerment_reports') }}">
+                            <span class="nav-icon"><i class="bi bi-graph-up"></i></span>
+                            <span class="nav-text">Relatórios Gerenciais</span>
+                        </a>
+                        <a class="nav-link sub" href="{{ url_for('relatorio_exames') }}">
+                            <span class="nav-icon"><i class="bi bi-file-earmark-bar-graph"></i></span>
+                            <span class="nav-text">Relatório de Exames</span>
+                        </a>
+                        <a class="nav-link sub" href="{{ url_for('relatorio_pacientes') }}">
+                            <span class="nav-icon"><i class="bi bi-people"></i></span>
+                            <span class="nav-text">Relatório de Pacientes</span>
+                        </a>
+                    </div>
+
+                {% else %}
+
+                    <div class="sidebar-divider">Acompanhamento</div>
+
+                    <a class="nav-link {% if request.endpoint == 'paciente_area' %}active{% endif %}"
+                       href="{{ url_for('paciente_area') }}">
+                        <span class="nav-icon"><i class="bi bi-house"></i></span>
+                        <span class="nav-text">Início</span>
+                    </a>
+
+                    <a class="nav-link {% if request.endpoint == 'paciente_meus_exames' %}active{% endif %}"
+                       href="{{ url_for('paciente_meus_exames') }}">
+                        <span class="nav-icon"><i class="bi bi-clock-history"></i></span>
+                        <span class="nav-text">Histórico de Exames</span>
+                    </a>
+
+                    <a class="nav-link {% if request.endpoint == 'paciente_meus_laudos' %}active{% endif %}"
+                       href="{{ url_for('paciente_meus_laudos') }}">
+                        <span class="nav-icon"><i class="bi bi-file-earmark-pdf"></i></span>
+                        <span class="nav-text">Meus Laudos</span>
+                    </a>
+
+                {% endif %}
+
+                <div class="sidebar-divider">Configurações</div>
+
+                <a class="nav-link" href="{{ url_for('user_profile') }}">
+                    <span class="nav-icon"><i class="bi bi-person-circle"></i></span>
+                    <span class="nav-text">Meu Perfil</span>
+                </a>
+
+                <a class="nav-link text-danger" href="{{ url_for('logout') }}">
+                    <span class="nav-icon"><i class="bi bi-box-arrow-right"></i></span>
+                    <span class="nav-text">Sair</span>
+                </a>
+
+            </nav>
+
+        </aside>
+
+        <div class="admin-main">
+
+            <nav class="navbar admin-navbar navbar-expand bg-white">
+
+                <div class="container-fluid px-3 px-lg-4">
+
+                    <button class="sidebar-toggle"
+                            type="button"
+                            data-sidebar-toggle
+                            aria-controls="adminSidebar"
+                            aria-expanded="false"
+                            aria-label="Abrir menu">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+
+                    <form class="search-form" role="search">
+                        <input class="form-control search-input"
+                               type="search"
+                               placeholder="Pesquisar..."
+                               aria-label="Pesquisar">
+                    </form>
+
+                    <div class="navbar-actions">
+
+                        <button class="icon-button theme-toggle"
+                                type="button"
+                                data-theme-toggle
+                                aria-label="Alternar tema">
+                            <i class="bi bi-moon-stars" data-theme-icon></i>
+                        </button>
+
+                        <div class="dropdown">
+
+                            <button class="profile-button dropdown-toggle"
+                                    type="button"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+
+                                {% if current_user.is_authenticated %}
+                                    <img class="avatar-img avatar-sm"
+                                         src="{{ current_user.get_foto_url() }}"
+                                         alt="{{ current_user.nome }}">
+                                    <span class="profile-name d-none d-sm-inline">
+                                        {{ current_user.nome }}
+                                    </span>
+                                {% else %}
+                                    <img class="avatar-img avatar-sm"
+                                         src="{{ url_for('static', filename='img/avatar/avatar-fallback.jpg') }}"
+                                         alt="Avatar">
+                                    <span class="profile-name d-none d-sm-inline">Usuário</span>
+                                {% endif %}
+
+                            </button>
+
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <a class="dropdown-item" href="{{ url_for('user_profile') }}">
+                                        Perfil
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="#">
+                                        Configurações
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item" href="{{ url_for('logout') }}">
+                                        Sair
+                                    </a>
+                                </li>
+                            </ul>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </nav>
+
+            <main class="dashboard-content">
+
+                <div class="container-fluid px-3 px-lg-4">
+
+                    {% block content %}
+                    {% endblock %}
+
+                </div>
+
+            </main>
+
+            <footer class="admin-footer">
+
+                <div class="container-fluid px-3 px-lg-4">
+                    <span>Copyright 2026 Laboratório de Análises Clínicas. Todos os direitos reservados.</span>
+                    <span>Versão 1.0</span>
+                </div>
+
+            </footer>
+
         </div>
-      </footer>
+
     </div>
-  </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
-  {% block extra_js %}{% endblock %}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    <script>
+        (() => {
+            const body = document.body;
+            const toggle = document.querySelector('[data-sidebar-toggle]');
+            const close = document.querySelector('[data-sidebar-close]');
+            const sidebar = document.getElementById('adminSidebar');
+            const themeToggle = document.querySelector('[data-theme-toggle]');
+            const themeIcon = document.querySelector('[data-theme-icon]');
+
+            const isMobile = () => window.matchMedia('(max-width: 991.98px)').matches;
+
+            function updateSidebarButton() {
+                const open = isMobile()
+                    ? body.classList.contains('mobile-sidebar-open')
+                    : !body.classList.contains('sidebar-collapsed');
+
+                toggle.setAttribute('aria-expanded', String(open));
+                toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+            }
+
+            function openSidebar() {
+                if (isMobile()) {
+                    body.classList.add('mobile-sidebar-open');
+                } else {
+                    body.classList.remove('sidebar-collapsed');
+                }
+                updateSidebarButton();
+            }
+
+            function closeSidebar() {
+                body.classList.remove('mobile-sidebar-open');
+                if (!isMobile()) {
+                    body.classList.add('sidebar-collapsed');
+                }
+                updateSidebarButton();
+            }
+
+            toggle.addEventListener('click', () => {
+                if (isMobile()) {
+                    body.classList.toggle('mobile-sidebar-open');
+                } else {
+                    body.classList.toggle('sidebar-collapsed');
+                }
+                updateSidebarButton();
+            });
+
+            close.addEventListener('click', () => {
+                body.classList.remove('mobile-sidebar-open');
+                updateSidebarButton();
+            });
+
+            sidebar.querySelectorAll('a.nav-link:not([data-bs-toggle])').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (isMobile()) {
+                        body.classList.remove('mobile-sidebar-open');
+                        updateSidebarButton();
+                    }
+                });
+            });
+
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape') {
+                    body.classList.remove('mobile-sidebar-open');
+                    updateSidebarButton();
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                body.classList.remove('mobile-sidebar-open');
+                updateSidebarButton();
+            });
+
+            function setTheme(dark) {
+                body.classList.toggle('dark-mode', dark);
+                themeIcon.className = dark
+                    ? 'bi bi-sun'
+                    : 'bi bi-moon-stars';
+                themeToggle.setAttribute(
+                    'aria-label',
+                    dark ? 'Ativar tema claro' : 'Ativar tema escuro'
+                );
+            }
+
+            let savedTheme = null;
+
+            try {
+                savedTheme = localStorage.getItem('lab-theme');
+            } catch (error) {
+                savedTheme = null;
+            }
+
+            setTheme(savedTheme === 'dark');
+
+            themeToggle.addEventListener('click', () => {
+                const dark = !body.classList.contains('dark-mode');
+                setTheme(dark);
+
+                try {
+                    localStorage.setItem('lab-theme', dark ? 'dark' : 'light');
+                } catch (error) {
+                    return;
+                }
+            });
+
+            updateSidebarButton();
+        })();
+    </script>
+
+    {% block extra_js %}{% endblock %}
+
 </body>
-
 </html>
