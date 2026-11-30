@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block title %}Resultados Pendentes | Laboratório{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Estilos do Calendário (iguais aos de coletas) */
+  .calendar-wrapper {
+    background: var(--admin-surface);
+    border-radius: 12px;
+    box-shadow: var(--admin-shadow);
+    border: 1px solid var(--admin-border);
+    overflow: hidden;
+  }
+  .calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--admin-border);
+    background: var(--admin-surface-soft);
+  }
+  .calendar-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--admin-text);
+  }
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 1px;
+    background: var(--admin-border);
+  }
+  .calendar-day-name {
+    background: var(--admin-surface);
+    padding: 1rem;
+    text-align: center;
+    font-weight: 700;
+    color: var(--admin-muted);
+    text-transform: uppercase;
+    font-size: 0.8rem;
+  }
+  .calendar-day {
+    background: var(--admin-surface);
+    min-height: 120px;
+    padding: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    position: relative;
+  }
+  .calendar-day.empty {
+    background: var(--admin-surface-soft);
+  }
+  .calendar-day.today {
+    background: #f0f9ff;
+  }
+  .day-number {
+    font-weight: 700;
+    color: var(--admin-muted);
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+  }
+  .calendar-day.today .day-number {
+    background: var(--admin-primary);
+    color: white;
+  }
+  
+  /* Evento dentro do dia */
+  .calendar-event {
+    background: #eaf2ff;
+    color: var(--admin-primary-dark);
+    font-size: 0.75rem;
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 600;
+    border-left: 3px solid var(--admin-primary);
+    cursor: pointer;
+    text-decoration: none;
+    display: block;
+  }
+  .calendar-event:hover {
+    background: var(--admin-primary);
+    color: white;
+  }
+  .calendar-event.urgente {
+    background: #fee2e2;
+    color: #991b1b;
+    border-left-color: #dc2626;
+  }
+  
+  @media (max-width: 768px) {
+    .calendar-day { min-height: 80px; }
+    .calendar-event { font-size: 0.65rem; padding: 0.1rem 0.2rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-icon"><i class="bi bi-clipboard2-pulse"></i></span>
+    <div>
+      <h1 class="h3 mb-0">Amostras para Análise</h1>
+      <p class="text-muted small">Exames coletados aguardando registro de resultados</p>
+    </div>
+  </div>
+</div>
+
+<!-- Abas para alternar entre Calendário e Lista -->
+<ul class="nav nav-tabs mb-3" id="myTab" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button class="nav-link active" id="calendario-tab" data-bs-toggle="tab" data-bs-target="#calendario" type="button" role="tab">
+      <i class="bi bi-calendar3 me-1"></i> Calendário
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="lista-tab" data-bs-toggle="tab" data-bs-target="#lista" type="button" role="tab">
+      <i class="bi bi-list-ul me-1"></i> Lista Completa
+    </button>
+  </li>
+</ul>
+
+<div class="tab-content" id="myTabContent">
+  
+  <!-- ========================================== -->
+  <!-- VISÃO DO CALENDÁRIO                        -->
+  <!-- ========================================== -->
+  <div class="tab-pane fade show active" id="calendario" role="tabpanel">
+    <div class="calendar-wrapper">
+      
+      <!-- Cabeçalho do Mês -->
+      <div class="calendar-header">
+        <a href="{{ url_for('analises_pendentes', mes=mes-1 if mes > 1 else 12, ano=ano if mes > 1 else ano-1) }}" class="btn btn-outline-primary">
+          <i class="bi bi-chevron-left"></i> Anterior
+        </a>
+        <span class="calendar-title">{{ mes_nome }} {{ ano }}</span>
+        <a href="{{ url_for('analises_pendentes', mes=mes+1 if mes < 12 else 1, ano=ano if mes < 12 else ano+1) }}" class="btn btn-outline-primary">
+          Próximo <i class="bi bi-chevron-right"></i>
+        </a>
+      </div>
+
+      <!-- Grade do Calendário -->
+      <div class="calendar-grid">
+        <div class="calendar-day-name">Seg</div>
+        <div class="calendar-day-name">Ter</div>
+        <div class="calendar-day-name">Qua</div>
+        <div class="calendar-day-name">Qui</div>
+        <div class="calendar-day-name">Sex</div>
+        <div class="calendar-day-name">Sáb</div>
+        <div class="calendar-day-name">Dom</div>
+
+        {% for semana in calendario %}
+          {% for dia in semana %}
+            {% if dia == 0 %}
+              <div class="calendar-day empty"></div>
+            {% else %}
+              {% set data_str = '%04d-%02d-%02d'|format(ano, mes, dia) %}
+              <div class="calendar-day {% if data_str == hoje_str %}today{% endif %}">
+                <span class="day-number">{{ dia }}</span>
+                
+                <!-- Exibe os exames que estão neste dia -->
+                {% if data_str in tarefas_por_dia %}
+                  {% for item in tarefas_por_dia[data_str] %}
+                    <a href="{{ url_for('registrar_resultado', item_id=item.id) }}" 
+                       class="calendar-event {% if item.solicitacao.prioridade == 'urgente' %}urgente{% endif %}"
+                       title="Paciente: {{ item.solicitacao.paciente.usuario.nome }} - Exame: {{ item.exame.nome }}">
+                      {{ item.solicitacao.paciente.usuario.nome.split()[0] }} ({{ item.exame.nome[:10] }}...)
+                    </a>
+                  {% endfor %}
+                {% endif %}
+              </div>
+            {% endif %}
+          {% endfor %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- VISÃO DE LISTA                             -->
+  <!-- ========================================== -->
+  <div class="tab-pane fade" id="lista" role="tabpanel">
+    <div class="panel mt-3">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Solicitação</th>
+              <th>Paciente</th>
+              <th>Exame</th>
+              <th>Coleta (Material)</th>
+              <th class="text-end">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in itens %}
+            <tr>
+              <td>#{{ item.solicitacao_id }}</td>
+              <td>{{ item.solicitacao.paciente.usuario.nome }}</td>
+              <td>
+                <strong>{{ item.exame.nome }}</strong><br>
+                <small class="text-muted">{{ item.exame.categoria }}</small>
+              </td>
+              <td>
+                {% if item.coleta %}
+                  <span class="badge bg-secondary">{{ item.coleta.tipo_material }}</span><br>
+                  <small class="text-muted">Coletado: {{ item.coleta.data_coleta.strftime('%d/%m/%Y') }}</small>
+                {% else %}
+                  <span class="text-muted">Sem coleta associada</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <a href="{{ url_for('registrar_resultado', item_id=item.id) }}" class="btn btn-primary btn-sm">
+                  <i class="bi bi-pencil-square"></i> Registrar Resultado
+                </a>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="5" class="text-center text-muted py-4">
+                Nenhuma amostra aguardando análise no momento.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

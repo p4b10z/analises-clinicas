@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Laboratório{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div class="page-heading-copy">
+    <span class="page-icon"><i class="bi bi-speedometer2"></i></span>
+    <div>
+      <h1 class="h3 mb-0">
+        {% if visao == 'admin' %}Visão Geral
+        {% elif visao == 'recepcionista' %}Painel da Recepção
+        {% elif visao == 'tecnico' %}Painel de Coletas
+        {% elif visao == 'analista' %}Painel de Análises
+        {% else %}Dashboard{% endif %}
+      </h1>
+      <p class="text-muted small">Bem-vindo de volta, {{ user.nome }}!</p>
+    </div>
+  </div>
+  
+  {% if user.tipo == 'admin' %}
+  <div class="heading-actions">
+    <form method="GET" action="{{ url_for('dashboard') }}" class="d-flex align-items-center gap-2">
+      <label class="text-muted small fw-bold mb-0">Simular Visão:</label>
+      <select name="visao" class="form-select form-select-sm" onchange="this.form.submit()" style="width: 200px;">
+        <option value="admin" {% if visao == 'admin' %}selected{% endif %}>Administrador</option>
+        <option value="recepcionista" {% if visao == 'recepcionista' %}selected{% endif %}>Recepcionista</option>
+        <option value="tecnico" {% if visao == 'tecnico' %}selected{% endif %}>Técnico de Coleta</option>
+        <option value="analista" {% if visao == 'analista' %}selected{% endif %}>Analista Laboratorial</option>
+      </select>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<!-- CARDS DE MÉTRICAS DINÂMICOS -->
+<div class="row g-3 mb-4">
+  {% if visao == 'admin' or visao == 'recepcionista' %}
+    <div class="col-sm-6 col-xl-3">
+      <div class="metric-card metric-primary">
+        <div class="d-flex align-items-center gap-2">
+          <span class="metric-label">Total de Pacientes</span>
+          <span class="metric-icon ms-auto"><i class="bi bi-people"></i></span>
+        </div>
+        <div class="metric-value">{{ total_pacientes }}</div>
+        <div class="metric-meta">Cadastrados no sistema</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="metric-card metric-success">
+        <div class="d-flex align-items-center gap-2">
+          <span class="metric-label">Solicitações Hoje</span>
+          <span class="metric-icon ms-auto"><i class="bi bi-file-earmark-medical"></i></span>
+        </div>
+        <div class="metric-value">{{ solicitacoes_hoje }}</div>
+        <div class="metric-meta">Pedidos realizados hoje</div>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if visao == 'admin' or visao == 'tecnico' %}
+    <div class="col-sm-6 col-xl-3">
+      <div class="metric-card metric-warning">
+        <div class="d-flex align-items-center gap-2">
+          <span class="metric-label">Aguardando Coleta</span>
+          <span class="metric-icon ms-auto"><i class="bi bi-droplet"></i></span>
+        </div>
+        <div class="metric-value">{{ exames_pendentes_coleta }}</div>
+        <div class="metric-meta">Exames pendentes</div>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if visao == 'admin' or visao == 'analista' %}
+    <div class="col-sm-6 col-xl-3">
+      <div class="metric-card metric-danger">
+        <div class="d-flex align-items-center gap-2">
+          <span class="metric-label">Na Bancada</span>
+          <span class="metric-icon ms-auto"><i class="bi bi-file-earmark-check"></i></span>
+        </div>
+        <div class="metric-value">{{ exames_aguardando_resultado }}</div>
+        <div class="metric-meta">Aguardando laudo</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="metric-card metric-primary">
+        <div class="d-flex align-items-center gap-2">
+          <span class="metric-label">Concluídos</span>
+          <span class="metric-icon ms-auto"><i class="bi bi-check2-all"></i></span>
+        </div>
+        <div class="metric-value">{{ exames_concluidos }}</div>
+        <div class="metric-meta">Exames finalizados</div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<!-- CONTEÚDO PRINCIPAL -->
+<div class="row g-4">
+  
+  <!-- Coletas Urgentes -->
+  <div class="col-lg-5">
+    <div class="panel h-100">
+      <div class="panel-header">
+        <h2 class="h5 mb-1 text-danger"><i class="bi bi-exclamation-triangle me-1"></i> Coletas Urgentes</h2>
+        <p class="text-muted small mb-0">Pacientes aguardando atendimento prioritário.</p>
+      </div>
+      <div class="activity-list">
+        {% for item in coletas_urgentes %}
+        <div class="activity-item border-danger-subtle">
+          <span class="activity-dot bg-danger"></span>
+          <div>
+            <strong>{{ item.solicitacao.paciente.usuario.nome }}</strong> ({{ item.exame.nome }})
+            <div class="text-muted small">
+              Solicitado: {{ item.solicitacao.data_solicitacao.strftime('%d/%m às %H:%M') }}
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-4">
+          <i class="bi bi-check-circle fs-1 text-success"></i>
+          <p class="mt-2">Nenhuma coleta urgente pendente!</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Top 5 Exames -->
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <div class="panel-header">
+        <h2 class="h5 mb-1">Top 5 Exames Solicitados</h2>
+        <p class="text-muted small mb-0">Procedimentos mais procurados.</p>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>Exame</th>
+              <th class="text-end">Solicitações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for exame in grafico_labels %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td><strong>{{ exame }}</strong></td>
+              <td class="text-end">
+                <span class="badge bg-primary-subtle text-primary-emphasis fs-6">{{ grafico_dados[loop.index0] }}</span>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-center text-muted">Nenhum exame solicitado ainda.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Últimas Movimentações -->
+  <div class="col-lg-12">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="h5 mb-1">Últimas Movimentações</h2>
+        <p class="text-muted small mb-0">Solicitações mais recentes criadas no sistema.</p>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Paciente</th>
+              <th>Status</th>
+              <th>Prioridade</th>
+              <th>Data</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for sol in atividades %}
+            <tr>
+              <td>#{{ sol.id }}</td>
+              <td>{{ sol.paciente.usuario.nome }}</td>
+              <td>
+                <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ sol.status|capitalize }}</span>
+              </td>
+              <td>
+                {% if sol.prioridade == 'urgente' %}
+                  <span class="badge bg-danger">Urgente</span>
+                {% else %}
+                  <span class="badge bg-light text-dark">Normal</span>
+                {% endif %}
+              </td>
+              <td>{{ sol.data_solicitacao.strftime('%d/%m/%Y %H:%M') }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-muted">Nenhuma movimentação recente.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

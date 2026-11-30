@@ -44,9 +44,9 @@ def allowed_file(filename):
 def criar_usuario_padrao():
     if not Usuario.query.filter_by(email='admin@admin.com').first():
         usuario = Usuario(
-            nome='Administrador',
+            nome='01',
             email='admin@admin.com',
-            senha='admin123',
+            senha='123456',
             tipo='admin',
             foto='avatar.jpg'
         )
@@ -89,56 +89,97 @@ def logout():
     flash('Você foi desconectado com sucesso.', 'success')
     return redirect(url_for('loguin'))
 
+from datetime import datetime, date, time, timedelta
+from sqlalchemy import func
+
 @app.route('/dashboard')
 @flask_login.login_required
 def dashboard():
-    if flask_login.current_user.tipo == 'paciente':
+    from datetime import date, timedelta
+    from sqlalchemy import func
+    from models.Paciente_model import Paciente
+    from models.Coletas_model import Coleta
+
+    user = flask_login.current_user
+
+    if user.tipo == 'paciente':
         return redirect(url_for('paciente_area'))
 
-    # 1. Métricas dos Cards
-    # Total de exames cadastrados (ativos)
-    total_exames = Exame.query.filter_by(ativo=True).count()
-    
-    # Total de solicitações (pedidos) feitas hoje
+    visao = request.args.get('visao', user.tipo)
+    if user.tipo != 'admin':
+        visao = user.tipo
+
     hoje = date.today()
+
+    # 1. Cards
+    total_pacientes = Paciente.query.count()
+    total_exames = Exame.query.filter_by(ativo=True).count()
     solicitacoes_hoje = SolicitacaoExame.query.filter(
         func.date(SolicitacaoExame.data_solicitacao) == hoje
     ).count()
-
-    # Itens (exames) pendentes de coleta
+    
     exames_pendentes_coleta = ItemSolicitacao.query.filter_by(status='pendente').count()
-
-    # Itens (exames) aguardando resultado/laudo
     exames_aguardando_resultado = ItemSolicitacao.query.filter_by(status='coletado').count()
+    exames_concluidos = ItemSolicitacao.query.filter_by(status='concluido').count()
 
-    # 2. Dados para o Gráfico (Top 5 Exames mais solicitados)
+    # 2. Gráfico Top Exames
     top_exames = db.session.query(
         Exame.nome,
         func.count(ItemSolicitacao.id).label('total')
-    ).join(ItemSolicitacao, ItemSolicitacao.exame_id == Exame.id)\
-     .group_by(Exame.id)\
-     .order_by(func.count(ItemSolicitacao.id).desc())\
-     .limit(5).all()
-
-    # Formata para o Chart.js (Labels e Dados)
+    ).join(ItemSolicitacao).group_by(Exame.id).order_by(func.count(ItemSolicitacao.id).desc()).limit(5).all()
+    
     grafico_labels = [exame[0] for exame in top_exames]
     grafico_dados = [exame[1] for exame in top_exames]
 
-    # 3. Últimas solicitações (Atividades Recentes)
-    atividades = SolicitacaoExame.query.order_by(SolicitacaoExame.data_solicitacao.desc()).limit(5).all()
+    # 3. Gráfico Status (Donut)
+    status_counts = db.session.query(
+        ItemSolicitacao.status, 
+        func.count(ItemSolicitacao.id)
+    ).group_by(ItemSolicitacao.status).all()
+    
+    status_labels = [s[0].capitalize() if s[0] else 'Pendente' for s in status_counts]
+    status_dados = [s[1] for s in status_counts]
+
+    # 4. Gráfico Receita (Últimos 6 meses)
+    receita_meses = []
+    labels_meses = []
+    for i in range(5, -1, -1):
+        d = hoje.replace(day=1) - timedelta(days=i*30)
+        mes_ano = d.strftime('%b/%y')
+        total = db.session.query(func.sum(SolicitacaoExame.valor_total)).filter(
+            SolicitacaoExame.status == 'concluido',
+            func.strftime('%Y-%m', SolicitacaoExame.data_solicitacao) == d.strftime('%Y-%m')
+        ).scalar() or 0.0
+        labels_meses.append(mes_ano)
+        receita_meses.append(float(total))
+
+    # 5. Listas
+    atividades = SolicitacaoExame.query.order_by(SolicitacaoExame.data_solicitacao.desc()).limit(6).all()
+    
+    coletas_urgentes = ItemSolicitacao.query.join(SolicitacaoExame).filter(
+        ItemSolicitacao.status == 'pendente',
+        SolicitacaoExame.prioridade == 'urgente'
+    ).limit(5).all()
 
     return render_template(
         'index.html', 
-        user=flask_login.current_user,
+        user=user, 
+        visao=visao,
+        total_pacientes=total_pacientes,
         total_exames=total_exames,
         solicitacoes_hoje=solicitacoes_hoje,
         exames_pendentes_coleta=exames_pendentes_coleta,
         exames_aguardando_resultado=exames_aguardando_resultado,
+        exames_concluidos=exames_concluidos,
         grafico_labels=grafico_labels,
         grafico_dados=grafico_dados,
-        atividades=atividades
-    )
-
+        status_labels=status_labels,
+        status_dados=status_dados,
+        labels_meses=labels_meses,
+        receita_meses=receita_meses,
+        atividades=atividades,
+        coletas_urgentes=coletas_urgentes
+    )   
 @app.route('/user_profile', methods=['GET', 'POST'])
 @flask_login.login_required
 def user_profile():

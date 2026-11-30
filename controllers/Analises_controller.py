@@ -1,5 +1,7 @@
 from flask import render_template, request, redirect, url_for, flash
 import flask_login
+import calendar
+from datetime import datetime
 from datetime import datetime
 from db import db
 from main import app
@@ -9,9 +11,34 @@ from models.SolicitacaoExame_model import SolicitacaoExame, ItemSolicitacao, Res
 @app.route('/analises/pendentes')
 @flask_login.login_required
 def analises_pendentes():
+    hoje = datetime.now()
+    ano = int(request.args.get('ano', hoje.year))
+    mes = int(request.args.get('mes', hoje.month))
+
     itens = ItemSolicitacao.query.filter_by(status='coletado').all()
-    itens = [i for i in itens if not i.resultado]
-    return render_template('analises/listar_pendentes.html', user=flask_login.current_user, itens=itens)
+    itens = [i for i in itens if not i.resultado] # Sem resultado
+
+    # Agrupa por dia da coleta
+    tarefas_por_dia = {}
+    for item in itens:
+        if item.coleta and item.coleta.data_coleta:
+            dia_str = item.coleta.data_coleta.strftime('%Y-%m-%d')
+            if dia_str not in tarefas_por_dia:
+                tarefas_por_dia[dia_str] = []
+            tarefas_por_dia[dia_str].append(item)
+
+    cal = calendar.monthcalendar(ano, mes)
+    meses_pt = ['', 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
+
+    return render_template('analises/listar_pendentes.html', 
+                           user=flask_login.current_user, 
+                           itens=itens,
+                           calendario=cal,
+                           mes_nome=meses_pt[mes],
+                           ano=ano,
+                           mes=mes,
+                           tarefas_por_dia=tarefas_por_dia,
+                           hoje_str=hoje.strftime('%Y-%m-%d'))
 
 @app.route('/analises/registrar/<int:item_id>', methods=['GET', 'POST'])
 @flask_login.login_required
