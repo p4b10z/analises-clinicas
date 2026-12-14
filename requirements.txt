@@ -1,6 +1,5 @@
 Flask
 Flask-SQLAlchemy
 Flask-Login
-sqlalchemy-libsql==0.2.0
 libsql
 gunicorn
