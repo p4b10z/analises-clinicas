@@ -1,21 +1,5 @@
 Flask
 Flask-SQLAlchemy
 Flask-Login
-Werkzeug
-SQLAlchemy
-Jinja2
-MarkupSafe
-itsdangerous
-click
-blinker
-PyAutoGUI
-pandas
-numpy
-Pillow
-pyperclip
-pytweening
-pyscreeze
-pygetwindow
-mouseinfo
-python3-Xlib
 sqlalchemy-libsql==0.2.0; sys_platform != "win32"
+gunicorn
