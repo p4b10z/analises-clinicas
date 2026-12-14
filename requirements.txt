@@ -3,4 +3,5 @@ Flask-SQLAlchemy
 Flask-Login
 libsql
 reportlab
+pandas
 gunicorn
